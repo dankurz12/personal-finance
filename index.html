@@ -3761,9 +3761,17 @@ function updateTaxPlanning(d) {
       `<span class="bracket-amt">${filled > 0 ? fmt(filled) : '—'}</span></div>`;
   }).join('');
   const marginal = (BRACKETS.find(([, lo, hi]) => taxable > lo && taxable <= hi) || BRACKETS[0])[0];
-  document.getElementById('tax-rates').textContent = `marginal ${(marginal*100).toFixed(0)}% · effective ${d && d.taxRate !== null ? pct(d.taxRate) : '—'}`;
+  // NY State and NYC (resident) 2026 single schedules, Form IT-2105-I; NY standard deduction $8,000
+  const NYS = [[0.039,0,8500],[0.044,8500,11700],[0.0515,11700,13900],[0.054,13900,80650],[0.059,80650,215400],[0.0685,215400,1077550],[0.0965,1077550,5e6],[0.103,5e6,25e6],[0.109,25e6,Infinity]];
+  const NYC = [[0.03078,0,12000],[0.03762,12000,25000],[0.03819,25000,50000],[0.03876,50000,Infinity]];
+  const nyTaxable = Math.max(0, annualInc - pre - 8000);
+  const rateAt = (sched, x) => (sched.find(([, lo, hi]) => x > lo && x <= hi) || sched[0])[0];
+  const nys = rateAt(NYS, nyTaxable), nyc = rateAt(NYC, nyTaxable), combined = marginal + nys + nyc;
+  const p1 = v => (v*100).toFixed(v*100 % 1 ? 2 : 0).replace(/0$/, '') + '%';
+  document.getElementById('tax-rates').textContent = `marginal ${p1(combined)} all-in · effective ${d && d.taxRate !== null ? pct(d.taxRate) : '—'}`;
   document.getElementById('tax-basis').textContent =
-    `Annualised income ${fmt(annualInc)} · est. taxable ${fmt(taxable)} after pre-tax and the standard deduction (2026 single-filer estimate)`;
+    `Annualised income ${fmt(annualInc)} · federal taxable ${fmt(taxable)} after pre-tax and the $16,100 standard deduction · ` +
+    `each extra pre-tax dollar saves ${p1(marginal)} federal + ${p1(nys)} NY State + ${p1(nyc)} NYC = ${p1(combined)} (2026 single-filer estimate; NY's benefit recapture above $107,650 not modelled)`;
 }
 
 function updateMortgage() {

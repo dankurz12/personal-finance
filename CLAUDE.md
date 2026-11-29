@@ -54,11 +54,13 @@ Each month's data object looks like:
 Rent, Utilities, Transportation, Groceries, Restaurants, Coffee / Snacks, Alcohol, Entertainment, Fitness, Clothing, Personal, Gas, Household, Travel, Gifts, Medical/Dental, Other
 
 ## Design System
-- Fonts: Barlow (body), Barlow Condensed (headings/KPIs), DM Mono (numbers, labels) — loaded from Google Fonts
-- Light, muted palette. Background: `#f4f3f0` (bg), `#faf9f6` (bg2), `#efeeea` (bg3), `#e6e5e1` (bg4); border `#e4e2dd` / `#d0cec8`
-- Text: `#16181a` (text), `#55555c` (text2), `#8a8a88` (text3)
-- Accents: `#5980a6` (blue/accent), `#2f6a43` (green), `#b0413a` (red), `#8a6d2e` (yellow), `#5a6b74` (teal); spending series `#b0705a`
-- Square corners, high-density layout — tight padding, small font sizes, minimal whitespace
+- "Refined Light" style (Nov 2026 redesign). One font: Inter (Google Fonts) for everything; `--body-font`, `--head-font` and `--mono-font` all point to it. Tabular figures are switched on only for number displays (KPIs, tables, bars) — not on body text, because Inter's tabular setting also widens hyphens
+- Palette: page `#f6f5f1` (bg), cards `#ffffff` (bg2), `#f3f2ee` (bg3, inputs/total rows/toggle track), `#eae9e3` (bg4, bar tracks); border `#e7e5df` / `#d6d4cd`
+- Text: `#17191b` (text), `#4f5157` (text2), `#6b6a66` (text3 — passes 4.5:1 on white; don't go lighter)
+- Accents: `#3d6a96` (blue/accent), `#2e6b45` (green), `#a8443b` (red), `#8a6a2b` (yellow), `#4e6672` (teal); spending series `#b0705a`. Canvas charts use `#6b6a66` for axis text and `#e7e5df` for gridlines
+- White cards with 12px corners (`--radius`), 1px border, 16px gaps; sentence-case section headings (15px/600); card titles 15px/600; KPI labels 13px/500 above 28px/700 values; pill badges and rounded bar tracks
+- Nav: sticky pill bar of `<button class="tab">` inside `.tabs`; active tab is dark. It scrolls sideways on phones and `showSection()` scrolls the active tab into view
+- Responsive: breakpoints at 1100px, 768px and 480px. On phones grids collapse to 1–2 columns, tables and wide charts (`.chart-scroll`) scroll sideways inside their card, inputs are 16px so iOS doesn't zoom. Check new layouts at ~390px wide as well as laptop width
 - All colors defined as CSS variables in `:root`
 - Reusable UI: `.seg` segmented toggles (set state, then `segOn(id, dataKey, value)`), `.perf-grid`/`.perf-cell` stat rows, `.verdict` one-line summaries, `.insight` cards, `registerChart()` for canvas hover tooltips and click-to-open-month
 

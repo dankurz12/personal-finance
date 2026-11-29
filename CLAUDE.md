@@ -91,15 +91,24 @@ Rent, Utilities, Transportation, Groceries, Restaurants, Coffee / Snacks, Alcoho
 - `pct(n, dec)` — formats as percentage
 - `showToast(msg, type)` — shows ok/err toast notification
 
+## FIRE Engine (Nov 2026)
+- Every FIRE date, milestone, coast figure, SWR cell, chart crossing, Plan scenario, mortgage impact and Monte Carlo result goes through one set of helpers near `effectiveContribution()`: `realRate()`, `fireBase(d)`, `fireValue(inv, ctb, t, r)`, `fireYears(inv, ctb, target, r)`, `fireWhen(yrs)`, `yrsTxt()`. Never compound the nominal return against a today's-dollar target by hand
+- Basis: today's dollars. Balances grow at the return after inflation; contributions rise with inflation (flat in today's dollars); targets are today's-dollar figures. Charts drawn in future dollars inflate the engine's path back so crossings match
+- The FIRE targets are joint with Dom. `fireBase(d)` returns the household portfolio and contributions: Dan's invested assets and `effectiveContribution()`, plus `partnerNw` and `partnerContrib` when `partnerInclude` is on (both are estimates). Month-by-month analysis stays Dan-only
+- Monte Carlo uses the real return as the median compound return (lognormal monthly draws, 15% vol), so its median path crosses at the same date as everything else
+- `matchPct` (employer 401(k) match, share of salary) becomes `k401_match` in `compute()` and is part of `totalInvContribs`: it counts as saving, never as investment return
+- `otherassets` holds the Deloitte cash balance plan (labelled "Cash Balance Plan" in the UI): pre-tax (traditional IRA bucket after rollover), its month-to-month change counts as employer credits in reconciliation and contribution charts, and it is excluded from TWR/IRR
+
 ## FIRE Config
-Stored in `FIRE_CONFIG` object near top of JS; overridden on load by the saved settings row (`loadSettings()`), saved by `saveSettings()`. User can edit via settings panel in FIRE tab. Key fields: `dob` (age is derived live), `withdrawalRate`, `returnRate`, `retirementAge`, `annualContribution` (via `effectiveContribution()`: LTM actuals or `ctbManual` per `ctbMode`), `annualRetirementSpend`, `leanFire`, `fire`, `fatFire`, `coastAge`, `partnerInclude`, `partnerNw`, `inflationRate` (use this — never hardcode 2%), `healthcarePre65`, `iraRothPct`, `k401RothPct`, `rothBasisPrior`. Any new persisted field must also be added to the `saveSettings()` payload.
+Stored in `FIRE_CONFIG` object near top of JS; overridden on load by the saved settings row (`loadSettings()`), saved by `saveSettings()`. User can edit via settings panel in FIRE tab. Key fields: `dob` (age is derived live), `withdrawalRate`, `returnRate`, `retirementAge`, `annualContribution` (via `effectiveContribution()`: LTM actuals or `ctbManual` per `ctbMode`), `annualRetirementSpend` (joint, already includes pre-65 healthcare), `leanFire`, `fire`, `fatFire`, `coastAge`, `partnerInclude`, `partnerNw`, `partnerContrib`, `matchPct`, `inflationRate` (use this — never hardcode 2%), `healthcarePre65`, `iraRothPct`, `k401RothPct`, `rothBasisPrior`. Any new persisted field must also be added to the `saveSettings()` payload.
 
 Spending categories in `ESSENTIAL_CATS` count as essentials; all others are discretionary.
 
 ## Owner Context
 - Dan, age 29, works in financial due diligence at Deloitte
 - No debt, maxes retirement accounts, invests in taxable brokerage
-- FIRE target: $2M, LeanFIRE: $1.6M, FatFIRE: $3M
+- FIRE targets are joint with partner Dom: $5M FIRE, $4M Lean, $6M Fat, $200k/yr retirement spend (incl. healthcare) — check the saved settings row for current values
+- Deloitte 401(k) match ~3% of salary; Other Assets = Deloitte cash balance plan
 - Historical data goes back to January 2023
 
 ## Coding Conventions

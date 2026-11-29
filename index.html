@@ -473,9 +473,9 @@ canvas { max-width: 100%; }
 
     <div id="householdWrap" style="display:none">
       <div class="section-label">Household — combined</div>
-      <div class="card" style="margin-bottom:6px;border-top:2px solid var(--purple)">
+      <div class="card" style="margin-bottom:16px">
         <div class="card-head">
-          <div class="card-title">Combined With Partner's Savings</div>
+          <div class="card-title">You + Dom (her figures estimated)</div>
           <span class="note-mono" id="hh-note"></span>
         </div>
         <div class="perf-grid cols4">
@@ -654,7 +654,7 @@ canvas { max-width: 100%; }
           <span class="note-mono" id="mc-median"></span>
         </div>
         <div style="display:flex;gap:14px" class="note-mono">
-          <span>— median path</span><span>band = 10th–90th percentile</span><span>dashed = FIRE # (inflation-adj)</span>
+          <span>— median path</span><span>band = 10th–90th percentile</span><span>dashed = FIRE # (today's dollars)</span>
         </div>
       </div>
       <div class="card-body" style="padding:8px 10px 4px"><canvas id="mcChart" height="210"></canvas></div>
@@ -737,6 +737,7 @@ canvas { max-width: 100%; }
         </div>
         <div class="kpi-sub" id="fc-ctb-note" style="margin-top:2px"></div>
       </div>
+      <div class="fg"><label class="fl">Employer 401(k) Match %</label><input class="fi" id="fc-match" type="number" placeholder="3" step="0.5" min="0"></div>
       <div class="fg"><label class="fl">Annual Ret. Spend</label><input class="fi" id="fc-spend" type="text" placeholder="200,000"></div>
       <div class="fg"><label class="fl">LeanFIRE Target</label><input class="fi" id="fc-lean" type="text" placeholder="4,000,000"></div>
       <div class="fg"><label class="fl">FIRE Target</label><input class="fi" id="fc-fire" type="text" placeholder="5,000,000"></div>
@@ -749,10 +750,11 @@ canvas { max-width: 100%; }
         <label class="fl">Include Partner's Savings</label>
         <button class="btn btn-ghost" id="fc-partner-toggle" onclick="togglePartner()" style="width:100%">Off</button>
       </div>
-      <div class="fg"><label class="fl">Partner Net Worth</label><input class="fi" id="fc-partner-nw" type="text" placeholder="0"></div>
-      <div class="fg fset-wide">
+      <div class="fg"><label class="fl">Partner Invested Balance</label><input class="fi" id="fc-partner-nw" type="text" placeholder="250,000"></div>
+      <div class="fg"><label class="fl">Partner Contributions / yr</label><input class="fi" id="fc-partner-ctb" type="text" placeholder="29,000"></div>
+      <div class="fg" style="grid-column:span 2">
         <label class="fl">&nbsp;</label>
-        <div class="kpi-sub" style="line-height:1.5">Partner savings are a single balance, so they stay out of the month-by-month analysis. When on, a combined household summary appears on Overview.</div>
+        <div class="kpi-sub" style="line-height:1.5">The FIRE targets are joint, so when this is on every FIRE date, milestone and projection counts Dom's balance and yearly savings too. Her figures are estimates; they stay out of the month-by-month analysis.</div>
       </div>
     </div>
     <div class="fsec" style="margin-top:10px">Retirement Details</div>
@@ -770,8 +772,8 @@ canvas { max-width: 100%; }
 <div class="kpi-row cols-4" style="margin-bottom:10px">
   <div class="kpi g"><div class="kpi-label">Net Worth</div><div class="kpi-val pos" id="snap-nw">—</div><div class="kpi-sub" id="snap-nw-sub"></div></div>
   <div class="kpi b"><div class="kpi-label">Annual Spending</div><div class="kpi-val blue" id="snap-spend">—</div><div class="kpi-sub" id="snap-spend-sub">avg 2024–2025</div></div>
-  <div class="kpi y"><div class="kpi-label">Current Salary</div><div class="kpi-val yellow" id="snap-sal">—</div><div class="kpi-sub" id="snap-sal-sub"></div></div>
-  <div class="kpi t"><div class="kpi-label">Annual Investing</div><div class="kpi-val" style="color:var(--teal)" id="snap-inv">—</div><div class="kpi-sub">401k · Roth · Brokerage · HSA</div></div>
+  <div class="kpi y"><div class="kpi-label">Salary YTD</div><div class="kpi-val yellow" id="snap-sal">—</div><div class="kpi-sub" id="snap-sal-sub"></div></div>
+  <div class="kpi t"><div class="kpi-label">Invested YTD</div><div class="kpi-val" style="color:var(--teal)" id="snap-inv">—</div><div class="kpi-sub">401k + match · Roth · Brokerage · HSA</div></div>
 </div>
 
 <div class="section-label">FIRE milestones</div>
@@ -785,12 +787,12 @@ canvas { max-width: 100%; }
       <div class="kpi-sub" id="ffd-year-sub"></div>
     </div>
     <div style="padding:14px 18px;border-right:1px solid var(--border)">
-      <div class="kpi-label">FIRE Number (inflation-adj)</div>
+      <div class="kpi-label">FIRE Number in Future Dollars</div>
       <div style="font-size:22px;font-family:var(--mono-font);font-weight:600;color:var(--text);line-height:1.2" id="ffd-num">—</div>
       <div class="kpi-sub" id="ffd-num-sub"></div>
     </div>
     <div style="padding:14px 18px">
-      <div class="kpi-label">Projected Portfolio at FIRE</div>
+      <div class="kpi-label">Return After Inflation</div>
       <div style="font-size:22px;font-family:var(--mono-font);font-weight:600;color:var(--green);line-height:1.2" id="ffd-proj">—</div>
       <div class="kpi-sub" id="ffd-proj-sub"></div>
     </div>
@@ -968,7 +970,7 @@ canvas { max-width: 100%; }
       </div>
       <div style="padding:0;max-height:420px;overflow:auto"><table class="tbl" id="reconTbl" style="white-space:nowrap"></table></div>
       <div class="card-body" style="border-top:1px solid var(--border)"><div class="kpi-sub" style="font-size:11px;color:var(--text2);line-height:1.55">
-        Net-worth change = <b>cash saved</b> (take-home pay minus spending and post-tax investing) + <b>invested</b> (all four contribution fields) + <b>market &amp; match</b> (investment growth, which also picks up any employer 401(k) match) + <b>unexplained</b>.
+        Net-worth change = <b>cash saved</b> (take-home pay minus spending and post-tax investing) + <b>invested</b> (your four contribution fields, the employer 401(k) match, and cash balance plan credits) + <b>market</b> (investment growth) + <b>unexplained</b>.
         Unexplained is the gap between how much your cash and debt balances actually moved and what your income and spending say they should have. Tax refunds, reimbursements, money from family, or a mistyped balance all show up here. Months off by more than $500 or 10% of take-home are flagged; click a row to open that month.
       </div></div>
     </div>
@@ -1262,7 +1264,7 @@ canvas { max-width: 100%; }
           <div class="fg"><label class="fl">401(k)</label><input class="fi" id="f-401k" type="number" placeholder="0"></div>
           <div class="fg"><label class="fl">IRA / Roth IRA</label><input class="fi" id="f-ira" type="number" placeholder="0"></div>
           <div class="fg"><label class="fl">HSA Balance</label><input class="fi" id="f-hsa" type="number" placeholder="0"></div>
-          <div class="fg"><label class="fl">Other Assets</label><input class="fi" id="f-otherassets" type="number" placeholder="0"></div>
+          <div class="fg"><label class="fl">Cash Balance Plan</label><input class="fi" id="f-otherassets" type="number" placeholder="0"></div>
         </div>
         <div class="fsec">Investment Contributions (Post-Tax)</div>
         <div class="form-grid">
@@ -1311,8 +1313,10 @@ const FIRE_CONFIG = {
   coastAge: 55,
   ctbMode: 'ltm',                    // 'ltm' = trailing-12-month actuals | 'manual' = the typed figure
   ctbManual: 80012,
-  partnerInclude: false,
-  partnerNw: 0,
+  partnerInclude: true,               // FIRE targets are joint, so Dom's savings count toward them
+  partnerNw: 250000,                 // Dom's invested balance (estimate)
+  partnerContrib: 29000,             // Dom's yearly contributions (estimate: maxed 401(k) + HSA)
+  matchPct: 0.03,                    // employer 401(k) match, share of salary
   inflationRate: 0.02,               // used for inflation-adjusted FIRE #s and today's-dollar views
   healthcarePre65: 12000,            // $/yr, today's dollars, from retirement until Medicare at 65
   iraRothPct: 100,                   // share of the IRA balance that is Roth
@@ -1377,6 +1381,11 @@ function loadSettings() {
   const s = allData[ck(SETTINGS_YEAR, 0)];
   if (!s) return;
   if (s.fire) Object.assign(FIRE_CONFIG, s.fire);
+  // Settings saved before the household and match fields existed: the targets are joint, so start Dom's side from the estimates
+  if (s.fire && s.fire.partnerContrib === undefined) {
+    FIRE_CONFIG.partnerInclude = true; FIRE_CONFIG.partnerNw = s.fire.partnerNw || 250000; FIRE_CONFIG.partnerContrib = 29000;
+  }
+  if (s.fire && s.fire.matchPct === undefined) FIRE_CONFIG.matchPct = 0.03;
   if (s.mtg) Object.assign(MTG, s.mtg);
   syncContribution();
 }
@@ -1386,7 +1395,7 @@ async function saveSettings() {
     annualContribution: FIRE_CONFIG.annualContribution, annualRetirementSpend: FIRE_CONFIG.annualRetirementSpend,
     leanFire: FIRE_CONFIG.leanFire, fire: FIRE_CONFIG.fire, fatFire: FIRE_CONFIG.fatFire, coastAge: FIRE_CONFIG.coastAge || 55,
     ctbMode: FIRE_CONFIG.ctbMode, ctbManual: FIRE_CONFIG.ctbManual,
-    partnerInclude: FIRE_CONFIG.partnerInclude, partnerNw: FIRE_CONFIG.partnerNw,
+    partnerInclude: FIRE_CONFIG.partnerInclude, partnerNw: FIRE_CONFIG.partnerNw, partnerContrib: FIRE_CONFIG.partnerContrib, matchPct: FIRE_CONFIG.matchPct,
     inflationRate: FIRE_CONFIG.inflationRate, healthcarePre65: FIRE_CONFIG.healthcarePre65,
     iraRothPct: FIRE_CONFIG.iraRothPct, k401RothPct: FIRE_CONFIG.k401RothPct, rothBasisPrior: FIRE_CONFIG.rothBasisPrior
   }, mtg: { ...MTG } };
@@ -1545,6 +1554,38 @@ function effectiveContribution() {
 }
 function syncContribution() { FIRE_CONFIG.annualContribution = effectiveContribution(); }
 
+// ── FIRE ENGINE: one projection, in today's dollars, used by every FIRE date on the page ──
+// Balances grow at the return after inflation; contributions rise with inflation, so they are flat in today's
+// dollars; targets are today's-dollar figures. Use these helpers rather than compounding the nominal rate by hand.
+function realRate(r) { const n = r === undefined ? FIRE_CONFIG.returnRate : r; return (1 + n) / (1 + FIRE_CONFIG.inflationRate) - 1; }
+function partnerOn() { return !!FIRE_CONFIG.partnerInclude && ((FIRE_CONFIG.partnerNw || 0) > 0 || (FIRE_CONFIG.partnerContrib || 0) > 0); }
+// What the joint FIRE targets are measured against: your invested assets and contributions, plus Dom's when included
+function fireBase(d) {
+  const p = partnerOn();
+  return { inv: (d ? d.invested : 0) + (p ? FIRE_CONFIG.partnerNw || 0 : 0),
+           ctb: effectiveContribution() + (p ? FIRE_CONFIG.partnerContrib || 0 : 0), household: p };
+}
+// Portfolio after t years (fractions allowed), in today's dollars
+function fireValue(inv, ctb, t, r) {
+  const rr = realRate(r), g = Math.pow(1 + rr, t);
+  return inv * g + (Math.abs(rr) < 1e-9 ? ctb * t : ctb * (g - 1) / rr);
+}
+// Years, to the month, until the portfolio reaches a today's-dollar target; null if not within 80 years
+function fireYears(inv, ctb, target, r) {
+  if (inv >= target) return 0;
+  for (let mo = 1; mo <= 960; mo++) if (fireValue(inv, ctb, mo / 12, r) >= target) return mo / 12;
+  return null;
+}
+function fireWhen(yrs) {
+  if (yrs === null || yrs === undefined) return null;
+  const dt = new Date(_now.getFullYear(), _now.getMonth() + Math.round(yrs * 12), 1);
+  return { yrs, year: dt.getFullYear(), month: dt.getMonth(), age: getAge() + yrs, label: MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() };
+}
+function yrsTxt(y) { return y === null ? '—' : y < 1 ? Math.round(y * 12) + ' mo' : (Math.round(y * 10) / 10) + ' yrs'; }
+function fireBasisNote() {
+  return `${pct(realRate(), 1)}/yr after inflation (${pct(FIRE_CONFIG.returnRate, 1)} − ${pct(FIRE_CONFIG.inflationRate, 1)})`;
+}
+
 function toggleCtbMode() {
   FIRE_CONFIG.ctbMode = FIRE_CONFIG.ctbMode === 'ltm' ? 'manual' : 'ltm';
   populateFireInputs();
@@ -1552,8 +1593,9 @@ function toggleCtbMode() {
 }
 function togglePartner() {
   FIRE_CONFIG.partnerInclude = !FIRE_CONFIG.partnerInclude;
-  const raw = document.getElementById('fc-partner-nw');
+  const raw = document.getElementById('fc-partner-nw'), rawC = document.getElementById('fc-partner-ctb');
   if (raw) FIRE_CONFIG.partnerNw = parseFloat(String(raw.value).replace(/,/g, '')) || 0;
+  if (rawC) FIRE_CONFIG.partnerContrib = parseFloat(String(rawC.value).replace(/,/g, '')) || 0;
   populateFireInputs();
   refreshAll();
   saveSettings();
@@ -1837,7 +1879,8 @@ function compute(d) {
   const local_tax = d.local_tax || 0;
   const fica_tax = d.fica_tax || 0;
   const preTaxContribs = k401_contrib + hsa_contrib;
-  const totalInvContribs = k401_contrib + hsa_contrib + brokerage_contrib + roth_contrib;
+  const k401_match = (d.salary || 0) * (FIRE_CONFIG.matchPct || 0);   // employer money: counts as saving into the 401(k), not as income or return
+  const totalInvContribs = k401_contrib + hsa_contrib + brokerage_contrib + roth_contrib + k401_match;
   // d.taxes handles legacy data that used a single taxes field
   const totalTaxes = federal_tax + state_tax + local_tax + fica_tax + (d.taxes || 0);
   const netTakeHome = inc - preTaxContribs - totalTaxes;
@@ -1855,7 +1898,7 @@ function compute(d) {
   const taxRate = inc > 0 ? totalTaxes / inc : null;
   const monthsOfExpenses = spend > 0 ? liquid / spend : null;
   const topCat = CATS.reduce((a,c) => (d.spending[c]||0)>(d.spending[a]||0)?c:a, CATS[0]);
-  return { inc, k401_contrib, hsa_contrib, brokerage_contrib, roth_contrib, preTaxContribs, totalInvContribs, federal_tax, state_tax, local_tax, fica_tax, totalTaxes, netTakeHome, spend, netInc, netCash, hsa, assets, liab, nw, invested, liquid, savRate, trueSavRate, taxRate, monthsOfExpenses, topCat, ...d };
+  return { inc, k401_contrib, hsa_contrib, brokerage_contrib, roth_contrib, k401_match, preTaxContribs, totalInvContribs, federal_tax, state_tax, local_tax, fica_tax, totalTaxes, netTakeHome, spend, netInc, netCash, hsa, assets, liab, nw, invested, liquid, savRate, trueSavRate, taxRate, monthsOfExpenses, topCat, ...d };
 }
 
 // ── REFRESH ALL ─────────────────────────────────────────
@@ -1902,11 +1945,12 @@ function updateOverview(d) {
   document.getElementById('liquid').textContent = fmt(d.liquid);
   document.getElementById('liquid-sub').textContent = d.monthsOfExpenses !== null ? `${d.monthsOfExpenses.toFixed(1)} months of expenses` : 'Checking + Savings';
 
-  // Years to FIRE KPIs
-  const ytf = yearsToFireDet(d.invested, FIRE_CONFIG.annualContribution, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
+  // Years to FIRE KPIs (joint target: household portfolio, today's dollars)
+  const fb = fireBase(d);
+  const ytf = fireYears(fb.inv, fb.ctb, FIRE_CONFIG.fire);
   const retAge = ytf !== null ? (getAge() + ytf).toFixed(1) : null;
-  document.getElementById('kpi-fireryr').textContent = ytf !== null ? ytf + ' yrs' : '—';
-  document.getElementById('kpi-fireryr-sub').textContent = `at ${pct(FIRE_CONFIG.returnRate, 0)} return`;
+  document.getElementById('kpi-fireryr').textContent = yrsTxt(ytf);
+  document.getElementById('kpi-fireryr-sub').textContent = `at ${pct(realRate(), 1)} after inflation`;
   document.getElementById('kpi-retage').textContent = retAge !== null ? 'Age ' + retAge : '—';
   document.getElementById('kpi-taxrate').textContent = d.taxRate !== null ? pct(d.taxRate) : '—';
   document.getElementById('kpi-moexp').textContent = d.monthsOfExpenses !== null ? d.monthsOfExpenses.toFixed(1) + ' mo' : '—';
@@ -1914,7 +1958,7 @@ function updateOverview(d) {
   const alloc = [
     {l:'Checking',v:d.checking||0,c:'g'},{l:'Savings',v:d.savings||0,c:'g'},
     {l:'Brokerage',v:d.brokerage||0,c:'b'},{l:'401(k)',v:d.k401||0,c:'y'},
-    {l:'IRA / Roth',v:d.ira||0,c:'y'},{l:'HSA',v:d.hsa||0,c:'t'},{l:'Other Assets',v:d.otherassets||0,c:'p'},
+    {l:'IRA / Roth',v:d.ira||0,c:'y'},{l:'HSA',v:d.hsa||0,c:'t'},{l:'Cash Balance Plan',v:d.otherassets||0,c:'p'},
   ].filter(a=>a.v>0);
   const maxV = Math.max(...alloc.map(a=>a.v),1);
   document.getElementById('allocBars').innerHTML = alloc.length
@@ -1928,14 +1972,16 @@ function updateOverview(d) {
   const cy2 = _now.getFullYear();
   const cy2_month = _now.getMonth();
   const rate2 = FIRE_CONFIG.returnRate;
-  const ctb2 = FIRE_CONFIG.annualContribution;
+  const ctb2 = effectiveContribution();
 
   // Actual annualized NW growth from trailing-12mo CMGR, for milestone pacing
   const cmgrLtm = computeLiveCMGR(12);
   const actualAnnualRate = cmgrLtm !== null ? Math.pow(1 + cmgrLtm, 12) - 1 : null;
 
-  function fwdYear(target, base) {
+  // real = true: a today's-dollar FIRE target against the household portfolio; false: a nominal net-worth threshold
+  function fwdYear(target, base, real) {
     if (base >= target) return { year: cy2, month: _now.getMonth(), age: Math.round(liveAge), yrs: 0 };
+    if (real) { const w = fireWhen(fireYears(base, fb.ctb, target)); return w ? { year: w.year, month: w.month, age: Math.round(w.age), yrs: Math.max(1, Math.round(w.yrs)) } : null; }
     let pf = base;
     for (let yr = 1; yr <= 60; yr++) {
       pf = pf * (1 + rate2) + ctb2;
@@ -1955,8 +2001,8 @@ function updateOverview(d) {
     return `<div class="milestone-pace ${cls}" title="Recent NW growth ${pct(actualAnnualRate)}/yr vs ${pct(neededRate)}/yr needed">${icon} ${txt}</div>`;
   }
 
-  function ovCard(badge, badgeClass, subtitle, base, target, showPace) {
-    const r = fwdYear(target, base);
+  function ovCard(badge, badgeClass, subtitle, base, target, showPace, real) {
+    const r = fwdYear(target, base, real);
     const achieved = base >= target;
     const yc = achieved ? 'achieved' : r && r.yrs <= 5 ? 'soon' : r && r.yrs <= 15 ? 'future' : 'far';
     const yearTxt = achieved ? 'Now ✓' : r ? `~${MONTHS[r.month]} ${r.year}` : '—';
@@ -1973,11 +2019,11 @@ function updateOverview(d) {
     </div>`;
   }
 
-  // FIRE progress (3 cards using invested assets)
+  // FIRE progress (3 cards: household invested assets against the joint targets, today's dollars)
   document.getElementById('fireProgressOverview').innerHTML = [
-    ovCard('LeanFIRE', 'lean', fmt(FIRE_CONFIG.leanFire) + ' portfolio', inv, FIRE_CONFIG.leanFire),
-    ovCard('Full FIRE', 'fire', fmt(FIRE_CONFIG.fire) + ' portfolio', inv, FIRE_CONFIG.fire),
-    ovCard('FatFIRE', 'fat', fmt(FIRE_CONFIG.fatFire) + ' portfolio', inv, FIRE_CONFIG.fatFire),
+    ovCard('LeanFIRE', 'lean', fmt(FIRE_CONFIG.leanFire) + ' portfolio', fb.inv, FIRE_CONFIG.leanFire, false, true),
+    ovCard('Full FIRE', 'fire', fmt(FIRE_CONFIG.fire) + ' portfolio', fb.inv, FIRE_CONFIG.fire, false, true),
+    ovCard('FatFIRE', 'fat', fmt(FIRE_CONFIG.fatFire) + ' portfolio', fb.inv, FIRE_CONFIG.fatFire, false, true),
   ].join('');
 
   // Net Worth milestone cards (8 thresholds, using nw)
@@ -2032,16 +2078,19 @@ function drawSavRateSpark() {
 // ── FIRE ────────────────────────────────────────────────
 function updateFire(d) {
   const nw = d ? d.nw : 0;
-  const inv = d ? d.invested : 0;
+  const myInv = d ? d.invested : 0;
+  const fb = fireBase(d);
+  const inv = fb.inv;                       // household portfolio the joint targets are measured against
   const liveAge = getAge();
   const cy = _now.getFullYear();
   const rate = FIRE_CONFIG.returnRate;
-  const ctb = FIRE_CONFIG.annualContribution;
+  const rr = realRate();                    // every FIRE figure below compounds at the return after inflation
+  const ctb = fb.ctb;
   const wr = FIRE_CONFIG.withdrawalRate;
 
   // ── Current Snapshot KPIs ─────────────────────────────
   document.getElementById('snap-nw').textContent = fmt(nw);
-  document.getElementById('snap-nw-sub').textContent = fmt(inv) + ' invested';
+  document.getElementById('snap-nw-sub').textContent = fmt(myInv) + ' invested' + (fb.household ? ` · +${fmt(FIRE_CONFIG.partnerNw)} Dom (est.)` : '');
 
   const spendYrs = [cy - 2, cy - 1];
   let totalSpend = 0, spendMs = 0;
@@ -2065,14 +2114,12 @@ function updateFire(d) {
 
   const fverdict = document.getElementById('fire-verdict');
   if (fverdict) {
-    const ec = effectiveContribution();
-    const yy = yearsToFireDet(inv, ec, rate, FIRE_CONFIG.fire);
-    const fy = yy !== null ? cy + yy : null;
+    const yy = fireYears(inv, ctb, FIRE_CONFIG.fire), w = fireWhen(yy);
     const p = FIRE_CONFIG.fire > 0 ? inv / FIRE_CONFIG.fire : 0;
     const Bk = x => '<b style="color:var(--text)">' + x + '</b>';
-    fverdict.innerHTML = `You're ${Bk(pct(p,0))} of the way to your ${Bk(fmt(FIRE_CONFIG.fire))} FIRE number. ` +
-      `At ${Bk(pct(rate,0))} returns and ${Bk(fmt(ec) + '/yr')} invested you cross the line around ` +
-      `<b style="color:var(--accent)">${fy || '—'}</b>` + (yy !== null ? `, age ${Bk((liveAge+yy).toFixed(0))}` : '') + '.';
+    fverdict.innerHTML = `${fb.household ? 'Together you\'re' : 'You\'re'} ${Bk(pct(p,0))} of the way to your ${Bk(fmt(FIRE_CONFIG.fire))} FIRE number. ` +
+      `At ${Bk(pct(rate,0))} returns (${pct(rr,1)} after inflation) and ${Bk(fmt(ctb) + '/yr')} invested${fb.household ? ' between you' : ''}, you cross the line around ` +
+      `<b style="color:var(--accent)">${w ? w.label : '—'}</b>` + (w ? `, age ${Bk(w.age.toFixed(0))}` : '') + '. All figures in today\'s dollars.';
   }
 
   // ── CMGR ──────────────────────────────────────────────
@@ -2086,25 +2133,20 @@ function updateFire(d) {
 
   // ── Milestone calculations ────────────────────────────
   const curMon = _now.getMonth();
+  // Coast: the month from which, with no more contributions, the portfolio still grows (after inflation) to the target by retireAge
   function coastMilestone(retireAge, target) {
-    let pf = inv;
-    for (let yr = 0; yr <= 50; yr++) {
-      const ageNow = liveAge + yr;
+    for (let mo = 0; mo <= 600; mo++) {
+      const t = mo / 12, ageNow = liveAge + t;
       if (retireAge <= ageNow + 1) return null;
-      const needed = target / Math.pow(1 + rate, retireAge - ageNow);
-      if (pf >= needed) return { year: cy + yr, month: curMon, age: Math.round(ageNow), yrs: yr };
-      pf = pf * (1 + rate) + ctb;
+      if (fireValue(inv, ctb, t) >= target / Math.pow(1 + rr, retireAge - ageNow)) {
+        const w = fireWhen(t); return { year: w.year, month: w.month, age: Math.round(ageNow), yrs: mo === 0 ? 0 : Math.max(1, Math.round(t)) };
+      }
     }
     return null;
   }
   function accumMilestone(target) {
-    if (inv >= target) return { year: cy, month: curMon, age: Math.round(liveAge), yrs: 0 };
-    let pf = inv;
-    for (let yr = 1; yr <= 60; yr++) {
-      pf = pf * (1 + rate) + ctb;
-      if (pf >= target) return { year: cy + yr, month: curMon, age: Math.round(liveAge + yr), yrs: yr };
-    }
-    return null;
+    const w = fireWhen(fireYears(inv, ctb, target));
+    return w ? { year: w.year, month: w.month, age: Math.round(w.age), yrs: w.yrs === 0 ? 0 : Math.max(1, Math.round(w.yrs)) } : null;
   }
   const coast65 = coastMilestone(65, FIRE_CONFIG.fire);
   const coast55 = coastMilestone(55, FIRE_CONFIG.fire);
@@ -2128,12 +2170,12 @@ function updateFire(d) {
   document.getElementById('fireMilestones').innerHTML = [
     milestoneCard('Coast FIRE · 65', 'coast', 'Stop contributing, retire at 65', coast65,
       r => r.yrs === 0
-        ? `Already coast FI for 65! ${fmt(inv)} invested grows to ${fmt(FIRE_CONFIG.fire)} by 65 at ${(rate*100).toFixed(0)}%/yr with no further contributions.`
-        : `${fmt(inv)} invested grows to ${fmt(FIRE_CONFIG.fire)} by age 65 at ${(rate*100).toFixed(0)}%/yr — no more contributions needed.`),
+        ? `Already coast FI for 65! ${fmt(inv)} invested grows to ${fmt(FIRE_CONFIG.fire)} (today's dollars) by 65 at ${pct(rr,1)}/yr after inflation, with no further contributions.`
+        : `From then, the portfolio grows to ${fmt(FIRE_CONFIG.fire)} (today's dollars) by age 65 at ${pct(rr,1)}/yr after inflation — no more contributions needed.`),
     milestoneCard('Coast FIRE · 55', 'coast', 'Stop contributing, retire at 55', coast55,
       r => {
         if (r.yrs === 0) return `Already coast FI for 55! Portfolio grows to ${fmt(FIRE_CONFIG.fire)} by age 55 with no contributions.`;
-        const needed = FIRE_CONFIG.fire / Math.pow(1 + rate, 55 - (liveAge + r.yrs));
+        const needed = FIRE_CONFIG.fire / Math.pow(1 + rr, 55 - (liveAge + r.yrs));
         return `Need ~${fmt(needed)} invested. At your trajectory, stop all contributions in ${r.yrs} yr${r.yrs === 1 ? '' : 's'} and still retire at 55.`;
       }),
     milestoneCard('LeanFIRE', 'lean', 'Lean retirement lifestyle', leanM,
@@ -2144,23 +2186,23 @@ function updateFire(d) {
 
   // ── Full FIRE Details ─────────────────────────────────
   if (fullM) {
-    const inflAdj = FIRE_CONFIG.fire * Math.pow(1 + FIRE_CONFIG.inflationRate, fullM.yrs);
-    const projPf = inv > 0 ? inv * Math.pow(1 + rate, fullM.yrs) + ctb * (Math.pow(1 + rate, fullM.yrs) - 1) / rate : 0;
+    const yrsF = fireYears(inv, ctb, FIRE_CONFIG.fire);
+    const inflAdj = FIRE_CONFIG.fire * Math.pow(1 + FIRE_CONFIG.inflationRate, yrsF);
     document.getElementById('ffd-year').textContent = fullM.year;
-    document.getElementById('ffd-year-sub').textContent = `Age ~${fullM.age} · ${fullM.yrs} yrs away`;
+    document.getElementById('ffd-year-sub').textContent = `Age ~${fullM.age} · ${yrsTxt(yrsF)} away`;
     document.getElementById('ffd-num').textContent = fmt(inflAdj);
-    document.getElementById('ffd-num-sub').textContent = `${fmt(FIRE_CONFIG.fire)} × ${pct(FIRE_CONFIG.inflationRate, 1)}/yr inflation over ${fullM.yrs} yrs`;
-    document.getElementById('ffd-proj').textContent = fmt(projPf);
-    document.getElementById('ffd-proj-sub').textContent = `${fmt(inv)} today + ~${fmt(ctb)}/yr at ${(rate*100).toFixed(0)}%`;
+    document.getElementById('ffd-num-sub').textContent = `what ${fmt(FIRE_CONFIG.fire)} of today's money will read as in ${fullM.year}`;
+    document.getElementById('ffd-proj').textContent = pct(rr, 1);
+    document.getElementById('ffd-proj-sub').textContent = `${pct(rate,1)} return − ${pct(FIRE_CONFIG.inflationRate,1)} inflation · ${fmt(inv)} today + ${fmt(ctb)}/yr`;
   }
 
   // ── Assumptions ───────────────────────────────────────
   document.getElementById('fireAssumptions').innerHTML =
     `<strong style="color:var(--text2)">Spending:</strong> ${fmt(avgSpend)}/yr avg · ` +
-    `<strong style="color:var(--text2)">Contributions:</strong> ${fmt(ctb)}/yr · ` +
-    `<strong style="color:var(--text2)">Return:</strong> ${(rate*100).toFixed(0)}% nominal · ` +
-    `<strong style="color:var(--text2)">Starting portfolio:</strong> ${fmt(inv)} invested · ` +
-    `<strong style="color:var(--text2)">Coast FIRE</strong> uses invested assets only`;
+    `<strong style="color:var(--text2)">Contributions:</strong> ${fmt(ctb)}/yr${fb.household ? ` (incl. Dom ${fmt(FIRE_CONFIG.partnerContrib)} est.)` : ''}, rising with inflation · ` +
+    `<strong style="color:var(--text2)">Return:</strong> ${(rate*100).toFixed(1)}% nominal, ${pct(rr,1)} after inflation · ` +
+    `<strong style="color:var(--text2)">Starting portfolio:</strong> ${fmt(inv)} invested${fb.household ? ` (incl. Dom ${fmt(FIRE_CONFIG.partnerNw)} est.)` : ''} · ` +
+    `<strong style="color:var(--text2)">Targets</strong> in today's dollars`;
 
   // ── SWR Projection Matrix ─────────────────────────────
   const centralRate = Math.round(rate * 100) / 100;
@@ -2170,11 +2212,11 @@ function updateFire(d) {
   const ages = [];
   for (let a = Math.floor(liveAge); a <= maxAge; a++) ages.push(a);
 
+  // Withdrawal supported at targetAge, in today's dollars (r is the nominal return for the column)
   function projectedWithdrawal(currentAge, targetAge, currentInv, annualCtb, r) {
     const n = targetAge - currentAge;
     if (n <= 0) return currentInv * wr;
-    const fv = currentInv * Math.pow(1 + r, n) + annualCtb * (Math.pow(1 + r, n) - 1) / r;
-    return fv * wr;
+    return fireValue(currentInv, annualCtb, n, r) * wr;
   }
 
   const currentInv = inv || 1;
@@ -2190,7 +2232,7 @@ function updateFire(d) {
         ${vals.map((v,i) => {
           const achieved = v >= target;
           const r = rates[i];
-          const popHtml = `At a <strong>${(r*100).toFixed(0)}%</strong> annual return, retiring at <strong>age ${age}</strong> lets you withdraw an estimated <strong>${fmt(v)}/yr</strong> using the ${(wr*100).toFixed(1)}% rule. Assumes <strong>${fmt(ctb)}/yr</strong> in contributions from today's <strong>${fmt(currentInv)}</strong> invested.`;
+          const popHtml = `At a <strong>${(r*100).toFixed(0)}%</strong> annual return, retiring at <strong>age ${age}</strong> lets you withdraw an estimated <strong>${fmt(v)}/yr in today's dollars</strong> using the ${(wr*100).toFixed(1)}% rule (${pct(FIRE_CONFIG.inflationRate,1)} inflation removed). Assumes <strong>${fmt(ctb)}/yr</strong> in contributions from today's <strong>${fmt(currentInv)}</strong> invested.`;
           return `<td class="${isCurrent?'current-age':achieved?'achieved':''}" style="${i===preferredRateIdx?'color:var(--green)':''}" data-popup="1" onclick="showPopup('${popHtml.replace(/'/g,'&#39;')}',event)">${v>=1000?'$'+(v/1000).toFixed(0)+'k':fmt(v)}</td>`;
         }).join('')}
       </tr>`;
@@ -2207,11 +2249,11 @@ function updateFire(d) {
         if (n <= 0) return fireTarget;
         return fireTarget / Math.pow(1 + growthRate, n);
       }
-      const leanCoast = inv / coastNeeded(FIRE_CONFIG.leanFire, coastAge, rate);
-      const fireCoast = inv / coastNeeded(FIRE_CONFIG.fire, coastAge, rate);
-      const fatCoast  = inv / coastNeeded(FIRE_CONFIG.fatFire, coastAge, rate);
+      const leanCoast = inv / coastNeeded(FIRE_CONFIG.leanFire, coastAge, rr);
+      const fireCoast = inv / coastNeeded(FIRE_CONFIG.fire, coastAge, rr);
+      const fatCoast  = inv / coastNeeded(FIRE_CONFIG.fatFire, coastAge, rr);
       function coastPop(pct2, target, label) {
-        const needed = coastNeeded(target, coastAge, rate);
+        const needed = coastNeeded(target, coastAge, rr);
         const gap = Math.max(0, needed - inv);
         const achieved2 = inv >= needed;
         return achieved2
@@ -2229,7 +2271,7 @@ function updateFire(d) {
 
   renderFireScenarioToggle();
   updateRetirementAccess();
-  drawFireProjectionChart(inv);
+  drawFireProjectionChart();
   updateContribCalc(d);
 }
 
@@ -2253,12 +2295,15 @@ function setFireScenario(off) {
   if (d2) drawFireProjectionChart(d2.invested);
 }
 
-function drawFireProjectionChart(inv) {
+// Drawn in future (nominal) dollars so the axis matches account statements; the path comes from the FIRE engine
+// and is inflated back, so the crossing point is the same date shown everywhere else.
+function drawFireProjectionChart() {
   const canvas = document.getElementById('fireProjectionChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const rate = fireScenarioRate();
-  const ctb = FIRE_CONFIG.annualContribution;
+  const fb = fireBase(compute(get(curYear, curMonth)));
+  const inv = fb.inv, ctb = fb.ctb, infl = FIRE_CONFIG.inflationRate;
   const fire = FIRE_CONFIG.fire;
   const leanFire = FIRE_CONFIG.leanFire;
   const cy = _now.getFullYear();
@@ -2266,10 +2311,8 @@ function drawFireProjectionChart(inv) {
   const years = [];
   for (let y = cy; y <= endYear; y++) years.push(y);
 
-  const portfolio = [];
-  let pf = inv;
-  years.forEach(() => { portfolio.push(pf); pf = pf * (1 + rate) + ctb; });
-  const fireAdj = years.map((y, i) => fire * Math.pow(1 + FIRE_CONFIG.inflationRate, i));
+  const portfolio = years.map((y, i) => fireValue(inv, ctb, i, rate) * Math.pow(1 + infl, i));
+  const fireAdj = years.map((y, i) => fire * Math.pow(1 + infl, i));
 
   // Goal path: required trajectory to hit the inflation-adjusted FIRE # by target retirement age
   const goalAge = FIRE_CONFIG.retirementAge;
@@ -2313,7 +2356,7 @@ function drawFireProjectionChart(inv) {
 
   // LeanFIRE horizontal dashed (teal)
   ctx.strokeStyle = '#4d7a86'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
-  ctx.beginPath(); ctx.moveTo(pL, ty(leanFire)); ctx.lineTo(pL + cW, ty(leanFire)); ctx.stroke();
+  ctx.beginPath(); years.forEach((y, i) => { const v = leanFire * Math.pow(1 + infl, i); i === 0 ? ctx.moveTo(tx(i), ty(v)) : ctx.lineTo(tx(i), ty(v)); }); ctx.stroke();
   ctx.setLineDash([]);
 
   // Inflation-adjusted FIRE target (gray dashed)
@@ -2341,18 +2384,14 @@ function drawFireProjectionChart(inv) {
   portfolio.forEach((v, i) => { i === 0 ? ctx.moveTo(tx(i), ty(v)) : ctx.lineTo(tx(i), ty(v)); });
   ctx.stroke();
 
-  // Dots at milestone years
+  // Dots where the portfolio reaches LeanFIRE and FIRE (today's-dollar targets)
   [leanFire, fire].forEach((tgt, ti) => {
-    let pf2 = inv;
-    for (let yr = 0; yr <= years.length - 1; yr++) {
-      if (pf2 >= tgt) {
-        ctx.beginPath(); ctx.arc(tx(yr), ty(portfolio[yr]), 4, 0, Math.PI * 2);
-        ctx.fillStyle = ti === 0 ? '#4d7a86' : '#3d6a96'; ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
-        break;
-      }
-      pf2 = pf2 * (1 + rate) + ctb;
-    }
+    const yr = fireYears(inv, ctb, tgt, rate);
+    if (yr === null || yr > years.length - 1) return;
+    const xi = pL + (yr / (years.length - 1)) * cW, yv = fireValue(inv, ctb, yr, rate) * Math.pow(1 + infl, yr);
+    ctx.beginPath(); ctx.arc(xi, ty(yv), 4, 0, Math.PI * 2);
+    ctx.fillStyle = ti === 0 ? '#4d7a86' : '#3d6a96'; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
   });
 
   // X axis labels
@@ -2370,14 +2409,15 @@ function drawFireProjectionChart(inv) {
       `<span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:2px;background:#3d6a96;display:inline-block;border-radius:1px"></span>Portfolio value</span>` +
       `<span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:0;border-top:2px dashed #b08d4f;display:inline-block"></span>Goal path (age ${goalAge})</span>` +
       `<span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:0;border-top:2px dashed #888;display:inline-block"></span>FIRE # (inflation-adj)</span>` +
-      `<span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:0;border-top:2px dashed #4d7a86;display:inline-block"></span>LeanFIRE (${fmt(leanFire)})</span>`;
+      `<span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:0;border-top:2px dashed #4d7a86;display:inline-block"></span>LeanFIRE (${fmt(leanFire)} today)</span>` +
+      `<span style="color:var(--text3)">future dollars${fb.household ? ' · incl. Dom (est.)' : ''}</span>`;
   }
 
   // On-track status pill: projected FIRE age (at plan assumptions) vs goal retirement age
   const statusEl = document.getElementById('fireTrackStatus');
   if (statusEl) {
-    const projIdx = portfolio.findIndex((v, i) => v >= fireAdj[i]);
-    if (projIdx < 0) {
+    const projIdx = fireYears(inv, ctb, fire, rate);
+    if (projIdx === null || projIdx > 40) {
       statusEl.textContent = '✕ Target not reached in 40 yrs';
       statusEl.style.background = 'var(--red-dim)'; statusEl.style.color = 'var(--red)';
     } else {
@@ -2405,18 +2445,19 @@ function setBucketView(w) { bucketView = w; segOn('bucketToggle', 'w', w); updat
 // One month's balances split by tax treatment
 function bucketsOf(d) {
   const ir = FIRE_CONFIG.iraRothPct/100, kr = FIRE_CONFIG.k401RothPct/100, k = d.k401||0, ira = d.ira||0;
-  return { k401Pre: k*(1-kr), k401Roth: k*kr, iraPre: ira*(1-ir), iraRoth: ira*ir,
-           taxable: (d.brokerage||0) + (d.otherassets||0), hsa: d.hsa||0, cash: Math.max(0, (d.checking||0) + (d.savings||0)) };
+  // Other Assets holds the Deloitte cash balance plan: pre-tax money that rolls into a traditional IRA on leaving
+  return { k401Pre: k*(1-kr), k401Roth: k*kr, iraPre: ira*(1-ir) + (d.otherassets||0), iraRoth: ira*ir,
+           taxable: d.brokerage||0, hsa: d.hsa||0, cash: Math.max(0, (d.checking||0) + (d.savings||0)) };
 }
 // Annual contributions by bucket: the trailing-12-month mix, scaled to the plan's contribution figure
 function bucketContribs() {
   const s = seriesBack(12), n = s.length || 1, kr = FIRE_CONFIG.k401RothPct/100;
   const yr = k => s.reduce((a, p) => a + (p[k]||0), 0) / n * 12;
-  const k401 = yr('k401_contrib'), hsa = yr('hsa_contrib'), roth = yr('roth_contrib'), brk = yr('brokerage_contrib');
-  const tot = k401 + hsa + roth + brk, plan = effectiveContribution();
+  const k401 = yr('k401_contrib'), match = yr('k401_match'), hsa = yr('hsa_contrib'), roth = yr('roth_contrib'), brk = yr('brokerage_contrib');
+  const tot = k401 + match + hsa + roth + brk, plan = effectiveContribution();
   if (tot <= 0) return { k401Pre:0, k401Roth:0, iraPre:0, iraRoth:0, hsa:0, taxable: plan };
   const f = plan / tot;
-  return { k401Pre: k401*(1-kr)*f, k401Roth: k401*kr*f, iraPre: 0, iraRoth: roth*f, hsa: hsa*f, taxable: brk*f };
+  return { k401Pre: (k401*(1-kr) + match)*f, k401Roth: k401*kr*f, iraPre: 0, iraRoth: roth*f, hsa: hsa*f, taxable: brk*f };
 }
 // Buckets projected `yrs` ahead, in today's dollars (cash assumed to keep pace with inflation)
 function bucketsAt(d, yrs) {
@@ -2425,13 +2466,6 @@ function bucketsAt(d, yrs) {
   const fv = k => (b[k]*g + c[k]*ann) / defl;
   return { k401Pre: fv('k401Pre'), k401Roth: fv('k401Roth'), iraPre: fv('iraPre'), iraRoth: fv('iraRoth'),
            taxable: fv('taxable'), hsa: fv('hsa'), cash: b.cash };
-}
-// Years until invested assets reach the inflation-adjusted FIRE number at plan assumptions
-function projectedFireYears(inv) {
-  const r = FIRE_CONFIG.returnRate, ctb = effectiveContribution(), g = 1 + FIRE_CONFIG.inflationRate;
-  let pf = inv;
-  for (let i = 0; i <= 60; i++) { if (pf >= FIRE_CONFIG.fire * Math.pow(g, i)) return i; pf = pf*(1+r) + ctb; }
-  return null;
 }
 // Roth IRA contributions to date (withdrawable any time): pre-2023 basis plus every Roth contribution entered
 function rothBasisToDate() {
@@ -2451,7 +2485,7 @@ function updateRetirementAccess() {
   const rr = (1 + r) / (1 + infl) - 1;   // real return
   // Present value of `n` years of withdrawals taken at the start of each year
   const pvDraw = (amt, n) => n <= 0 ? 0 : Math.abs(rr) < 1e-9 ? amt*n : amt * (1 - Math.pow(1+rr, -n)) / rr * (1+rr);
-  const goalAge = FIRE_CONFIG.retirementAge, hc = FIRE_CONFIG.healthcarePre65 || 0;
+  const goalAge = FIRE_CONFIG.retirementAge, hc = FIRE_CONFIG.healthcarePre65 || 0, fb = fireBase(d);
 
   // ── FIRE number check ──
   const t12 = seriesBack(12), months = t12.length;
@@ -2468,19 +2502,20 @@ function updateRetirementAccess() {
   set('fn-actual-sub', `${fmt(basisSpend)}/yr over the last ${months} mo ÷ ${(wr*100).toFixed(1)}%`);
   set('fn-health', '+' + fmt(healthPV));
   set('fn-health-sub', healthYrs > 0 ? `${fmt(hc)}/yr from age ${goalAge} to Medicare at 65` : 'retiring at 65+ — Medicare covers it');
-  set('fn-total', fmt(fnTotal), gap > 0 ? 'var(--red)' : 'var(--green)');
+  set('fn-total', fmt(fnTotal), fb.household ? '' : gap > 0 ? 'var(--red)' : 'var(--green)');
   set('fn-total-sub', `${fmt(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} your target (${(Math.abs(gap)/FIRE_CONFIG.fire*100).toFixed(0)}%)`);
   const fnNote = document.getElementById('fn-note');
   if (fnNote) fnNote.innerHTML =
     `Your plan assumes ${Bk(fmt(FIRE_CONFIG.annualRetirementSpend) + '/yr')} in retirement. Over the last ${months} months you actually spent ${Bk(fmt(spendAll) + '/yr')}, ` +
     `${Bk(fmt(spendEss))} of it on essentials. ` +
-    (gap > FIRE_CONFIG.fire*0.05 ? `At today's spending you'd need more than your target — either retirement spending has to fall, or the target should rise. `
+    (fb.household ? `The target is joint but this tracker only holds your own spending, so the gap above includes Dom's share of household costs — it is not a cushion. Compare against your share of the target, or add her spending, before reading anything into it. `
+    : gap > FIRE_CONFIG.fire*0.05 ? `At today's spending you'd need more than your target — either retirement spending has to fall, or the target should rise. `
       : gap < -FIRE_CONFIG.fire*0.2 ? `Your target has a wide cushion over what you spend today — room for lifestyle growth, or a sign you could reach FI sooner than the plan says. `
       : `Your target lines up with how you actually live. `) +
     `Healthcare is added separately because it's usually employer-paid today, so it doesn't show up in your spending.`;
 
   // ── Bridge to 59½ ──
-  const projYrs = projectedFireYears(d.invested);
+  const projYrs = fireYears(fb.inv, fb.ctb, FIRE_CONFIG.fire);
   const projAge = projYrs !== null ? age + projYrs : null;
   const fireAge = bridgeBasis === 'proj' && projAge !== null ? projAge : goalAge;
   const goalBtn = document.querySelector('#bridgeAgeToggle [data-a="goal"]'), projBtn = document.querySelector('#bridgeAgeToggle [data-a="proj"]');
@@ -2499,7 +2534,7 @@ function updateRetirementAccess() {
   set('br-yrs', bridgeYrs > 0 ? `${bridgeYrs.toFixed(1)} yrs` : 'None');
   set('br-yrs-sub', `age ${fireAge.toFixed(0)} → 59½`);
   set('br-need', bridgeYrs > 0 ? fmt(need) : '—');
-  set('br-need-sub', `${fmt(spendYr)}/yr retirement spend, healthcare included`);
+  set('br-need-sub', `${fmt(spendYr)}/yr ${fb.household ? 'joint ' : ''}retirement spend, healthcare included`);
   set('br-have', fmt(reach));
   const cov = need > 0 ? reach / need : null;
   set('br-cov', cov === null ? '—' : cov >= 10 ? '10×+' : pct(cov, 0), covered ? 'var(--green)' : ladderOk ? 'var(--yellow)' : 'var(--red)');
@@ -2512,8 +2547,9 @@ function updateRetirementAccess() {
     row('Roth IRA contributions', basisAt, 'Yes — tax- and penalty-free', true) +
     row('Roth IRA earnings', at.iraRoth - basisAt, 'No — locked until 59½', false) +
     row('401(k)', k401All, rule55 ? 'Yes — Rule of 55' : 'No — roll to IRA, then ladder or 72(t)', rule55) +
-    row('Traditional IRA', at.iraPre, 'Via Roth ladder (5-yr wait) or 72(t)', false) +
-    row('HSA', at.hsa, 'Medical costs any time; anything at 65', false) + '</tbody>';
+    row('Traditional IRA &amp; cash balance plan', at.iraPre, 'Via Roth ladder (5-yr wait) or 72(t)', false) +
+    row('HSA', at.hsa, 'Medical costs any time; anything at 65', false) +
+    (fb.household ? row("Dom's savings (estimate)", fireValue(FIRE_CONFIG.partnerNw||0, FIRE_CONFIG.partnerContrib||0, yrsToFire), 'Not counted — depends on her account types', false) : '') + '</tbody>';
   const brNote = document.getElementById('br-note');
   if (brNote) {
     const gapB = need - reach, n = yrsToFire, gN = Math.pow(1 + r, n);
@@ -2528,6 +2564,7 @@ function updateRetirementAccess() {
         ? `You're ${Bk(fmt(gapB))} short of funding the whole bridge from reachable money, but a ${Bk('Roth conversion ladder')} closes it: convert pre-tax money each year from retirement, and each conversion can be withdrawn 5 years later. You only need ${Bk(fmt(need5))} reachable for the first ${firstYrs.toFixed(1)} years, and you'll have ${Bk(fmt(reach))}.`
         : `Short by ${Bk(fmt(gapB))}.` + (extra !== null ? ` About ${Bk(fmt(extra) + '/yr')} more into the taxable brokerage account between now and retirement would close it.` : '') +
           ` The fallback for tapping the IRA early is a 72(t) plan of fixed yearly withdrawals.`;
+    if (fb.household && bridgeYrs > 0) brNote.innerHTML += ` The need is the joint ${fmt(spendYr)}/yr, but only your accounts count as reachable; Dom's would add to it once you know what she holds.`;
   }
 
   // ── Tax-bucket mix ──
@@ -2617,12 +2654,12 @@ function insights() {
 
   const six = hist.length >= 7 ? hist[hist.length-7] : null;
   if (six) {
-    const now = yearsToFireDet(cur.invested, FIRE_CONFIG.annualContribution, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-    const then = yearsToFireDet(six.invested, FIRE_CONFIG.annualContribution, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-    if (now !== null && then !== null) { const shift = (then + 0.5) - now;
+    const fbNow = fireBase(cur), fbThen = fireBase(six);
+    const now = fireYears(fbNow.inv, fbNow.ctb, FIRE_CONFIG.fire), then = fireYears(fbThen.inv, fbNow.ctb, FIRE_CONFIG.fire);
+    if (now !== null && then !== null) { const shift = (then - 0.5) - now;   // six months have passed, so standing still moves the date in by 0.5 yrs
       if (Math.abs(shift) >= 0.5) out.push({ kind: shift > 0 ? 'good' : 'warn', tag:'FIRE DATE',
-        title: `FIRE date moved ${shift > 0 ? 'in' : 'out'} ${Math.abs(shift).toFixed(1)} yrs since ${six.label}`,
-        body: `Portfolio went ${fmt(six.invested)} → ${fmt(cur.invested)}. At plan assumptions you now hit ${fmt(FIRE_CONFIG.fire)} in ${now} yrs.` }); }
+        title: `FIRE date moved ${shift > 0 ? 'in' : 'out'} ${yrsTxt(Math.abs(shift))} since ${six.label}`,
+        body: `Your portfolio went ${fmt(six.invested)} → ${fmt(cur.invested)}. At plan assumptions you now reach ${fmt(FIRE_CONFIG.fire)} (today's dollars) in ${yrsTxt(now)}.` }); }
   }
 
   const ytdNow = CATS.reduce((s,c) => { let t=0; for (let m=0;m<=curMonth;m++) { const d=get(curYear,m); if (d) t += d.spending[c]||0; } return s+t; }, 0);
@@ -2651,27 +2688,27 @@ function insightHtml(list) {
 function updateHousehold(d) {
   const wrap = document.getElementById('householdWrap');
   if (!wrap) return;
-  const on = FIRE_CONFIG.partnerInclude && (FIRE_CONFIG.partnerNw || 0) > 0;
+  const on = partnerOn();
   wrap.style.display = on ? '' : 'none';
   if (!on || !d) return;
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  const partner = FIRE_CONFIG.partnerNw, ctb = effectiveContribution();
-  const combinedNw = d.nw + partner, combinedInv = d.invested + partner;
-  const yrsSolo = yearsToFireDet(d.invested, ctb, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-  const yrsBoth = yearsToFireDet(combinedInv, ctb, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-  const cy = _now.getFullYear();
+  const partner = FIRE_CONFIG.partnerNw || 0, ctb = effectiveContribution(), fb = fireBase(d);
+  const combinedNw = d.nw + partner, combinedInv = fb.inv;
+  const yrsSolo = fireYears(d.invested, ctb, FIRE_CONFIG.fire);
+  const yrsBoth = fireYears(fb.inv, fb.ctb, FIRE_CONFIG.fire);
+  const wSolo = fireWhen(yrsSolo), wBoth = fireWhen(yrsBoth);
   set('hh-nw', fmt(combinedNw));
-  set('hh-nw-sub', `${fmt(d.nw)} yours + ${fmt(partner)} partner`);
-  set('hh-fire', yrsBoth !== null ? `${MONTHS[_now.getMonth()]} ${cy + yrsBoth}` : '—');
-  set('hh-fire-sub', yrsBoth !== null ? `age ${(getAge()+yrsBoth).toFixed(0)} · ${yrsBoth} yrs out` : '');
+  set('hh-nw-sub', `${fmt(d.nw)} yours + ${fmt(partner)} Dom (est.)`);
+  set('hh-fire', wBoth ? wBoth.label : '—');
+  set('hh-fire-sub', wBoth ? `age ${wBoth.age.toFixed(0)} · ${yrsTxt(yrsBoth)} out` : '');
   const p = combinedInv / FIRE_CONFIG.fire;
   set('hh-pct', pct(p, 0));
   document.getElementById('hh-bar').style.width = Math.min(100, p*100).toFixed(1) + '%';
   set('hh-pct-sub', `${fmt(combinedInv)} of ${fmt(FIRE_CONFIG.fire)}`);
   const shift = yrsSolo !== null && yrsBoth !== null ? yrsSolo - yrsBoth : null;
-  set('hh-shift', shift === null ? '—' : shift > 0 ? `${shift} yr${shift===1?'':'s'}` : 'no change');
-  set('hh-shift-sub', yrsSolo !== null ? `vs ${cy + yrsSolo} on your savings alone` : '');
-  set('hh-note', `partner balance excluded from all other tabs · ${fmt(ctb)}/yr contributed (${FIRE_CONFIG.ctbMode === 'ltm' ? 'LTM actual' : 'manual'})`);
+  set('hh-shift', shift === null ? (yrsBoth !== null ? 'reachable' : '—') : shift > 0 ? yrsTxt(shift) : 'no change');
+  set('hh-shift-sub', wSolo ? `vs ${wSolo.label} on your savings alone` : 'not reachable on your savings alone');
+  set('hh-note', `you ${fmt(ctb)}/yr (${FIRE_CONFIG.ctbMode === 'ltm' ? 'LTM actual' : 'manual'}) + Dom ${fmt(FIRE_CONFIG.partnerContrib||0)}/yr est. · today's dollars`);
 }
 
 // ── HEADLINE STRIP ────────────────────────────────
@@ -2680,33 +2717,31 @@ function updateHeadline(d) {
   if (!d) { ['hl-nw','hl-fire','hl-pct'].forEach(i => set(i, '—')); return; }
   const hist = seriesBack(13), yearAgo = hist.length ? hist[0] : null;
   const gain = yearAgo ? d.nw - yearAgo.nw : 0, gpct = yearAgo && yearAgo.nw > 0 ? gain/yearAgo.nw : null;
-  const ytf = yearsToFireDet(d.invested, effectiveContribution(), FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-  const fireYear = ytf !== null ? _now.getFullYear() + ytf : null;
+  const fb = fireBase(d), ytf = fireYears(fb.inv, fb.ctb, FIRE_CONFIG.fire), fw = fireWhen(ytf);
+  const fireYear = fw ? fw.year : null;
   set('hl-nw', fmt(d.nw));
   const g = document.getElementById('hl-nw-gain');
   g.textContent = fmt(gain, true) + (gpct !== null ? ` (${pct(gpct)})` : '') + ' LTM';
   g.style.color = gain >= 0 ? 'var(--green)' : 'var(--red)';
   set('hl-window', yearAgo ? `${yearAgo.label} → ${MONTHS[curMonth]}'${String(curYear).slice(2)}` : '');
-  set('hl-fire', fireYear ? `${MONTHS[_now.getMonth()]} ${fireYear}` : '—');
-  set('hl-fire-age', ytf !== null ? `age ${(getAge()+ytf).toFixed(0)} · ${ytf} yrs out` : '');
-  const pctThere = d.invested / FIRE_CONFIG.fire;
+  set('hl-fire', fw ? fw.label : '—');
+  set('hl-fire-age', fw ? `age ${fw.age.toFixed(0)} · ${yrsTxt(ytf)} out` : '');
+  const pctThere = fb.inv / FIRE_CONFIG.fire;
   set('hl-pct', pct(pctThere, 0));
   document.getElementById('hl-bar').style.width = Math.min(100, pctThere*100).toFixed(1) + '%';
-  set('hl-pct-sub', `${fmt(d.invested)} invested of ${fmt(FIRE_CONFIG.fire)}`);
+  set('hl-pct-sub', `${fmt(fb.inv)} invested of ${fmt(FIRE_CONFIG.fire)}` + (fb.household ? ` · incl. Dom ${fmt(FIRE_CONFIG.partnerNw)} est.` : ''));
   document.getElementById('hl-sentence').innerHTML =
     `Net worth is <b style="color:var(--text)">${fmt(d.nw)}</b>, ${gain >= 0 ? 'up' : 'down'} <b style="color:var(--text)">${fmt(Math.abs(gain))}</b> over the last twelve months. ` +
-    `Hold ${pct(FIRE_CONFIG.returnRate,0)} returns and <b style="color:var(--text)">${fmt(effectiveContribution())}/yr</b> invested and you reach ` +
-    `<b style="color:var(--text)">${fmt(FIRE_CONFIG.fire)}</b> around <b style="color:var(--accent)">${fireYear || '—'}</b>, age ${ytf !== null ? (getAge()+ytf).toFixed(0) : '—'}.`;
+    `Hold ${pct(FIRE_CONFIG.returnRate,0)} returns and <b style="color:var(--text)">${fmt(fb.ctb)}/yr</b> invested${fb.household ? ' between you and Dom' : ''} and you reach ` +
+    `<b style="color:var(--text)">${fmt(FIRE_CONFIG.fire)}</b> in today's dollars around <b style="color:var(--accent)">${fireYear || '—'}</b>, age ${fw ? fw.age.toFixed(0) : '—'}.`;
   const st = document.getElementById('hl-status');
-  const pill = fireStatusPill(d.invested);
+  const pill = fireStatusPill(d);
   st.textContent = pill.text; st.style.background = pill.bg; st.style.color = pill.fg;
   document.getElementById('ovInsights').innerHTML = insightHtml(insights().slice(0, 4));
 }
-function fireStatusPill(inv) {
-  const rate = FIRE_CONFIG.returnRate, ctb = effectiveContribution();
-  let pf = inv, idx = -1;
-  for (let i = 0; i <= 40; i++) { if (pf >= FIRE_CONFIG.fire * Math.pow(1 + FIRE_CONFIG.inflationRate, i)) { idx = i; break; } pf = pf*(1+rate)+ctb; }
-  if (idx < 0) return { text:'✕ Target not reached in 40 yrs', bg:'var(--red-dim)', fg:'var(--red)' };
+function fireStatusPill(d) {
+  const fb = fireBase(d), idx = fireYears(fb.inv, fb.ctb, FIRE_CONFIG.fire);
+  if (idx === null || idx > 40) return { text:'✕ Target not reached in 40 yrs', bg:'var(--red-dim)', fg:'var(--red)' };
   const projAge = getAge() + idx, diff = FIRE_CONFIG.retirementAge - projAge;
   return diff >= -0.5
     ? { text:`✓ On track — FIRE ~age ${projAge.toFixed(0)} vs goal ${FIRE_CONFIG.retirementAge}`, bg:'var(--green-dim)', fg:'var(--green)' }
@@ -2762,32 +2797,34 @@ function updateReview(d) {
 }
 
 // ── INVESTMENT PERFORMANCE ──────────────────────────
-// Account by account, so an account first appearing mid-history is not read as a gain.
+// Account by account, so an account first appearing mid-history is not read as a gain. The employer match is a
+// contribution, not a return, and the cash balance plan (Other Assets) is left out: it grows by employer credits.
 function updatePerf() {
   const set = (id, txt, col) => { const el = document.getElementById(id); if (!el) return; el.textContent = txt; if (col) el.style.color = col; };
   const pts = [];
   for (let y = 2023; y <= _now.getFullYear(); y++) for (let m = 0; m <= 11; m++) { const d = get(y, m); if (d) pts.push({ y, m, ...compute(d) }); }
   if (pts.length < 3) { set('perf-all','—'); set('perf-ltm','—'); set('perf-irr','—'); return; }
-  const ACC = [['brokerage','brokerage_contrib'],['k401','k401_contrib'],['ira','roth_contrib'],['hsa','hsa_contrib'],['otherassets',null]];
+  const ACC = [['brokerage', p => p.brokerage_contrib||0], ['k401', p => (p.k401_contrib||0) + (p.k401_match||0)], ['ira', p => p.roth_contrib||0], ['hsa', p => p.hsa_contrib||0]];
   const rets = [];
   for (let i = 1; i < pts.length; i++) {
     let num = 0, den = 0;
     ACC.forEach(([k, ck2]) => { const prev = pts[i-1][k]||0, cur = pts[i][k]||0;
       if (prev <= 0 || cur <= 0) return;
-      const c = ck2 ? (pts[i][ck2]||0) : 0; num += cur - prev - c; den += prev + c/2; });
+      const c = ck2(pts[i]); num += cur - prev - c; den += prev + c/2; });
     if (den > 0) rets.push({ y: pts[i].y, m: pts[i].m, r: num/den });
   }
   if (!rets.length) return;
   const twr = win => { const set2 = win ? rets.slice(-win) : rets;
     return Math.pow(set2.reduce((a,x) => a*(1+x.r), 1), 12/set2.length) - 1; };
-  const flows = pts.map((p, i) => i === 0 ? -p.invested : -p.totalInvContribs);
-  flows[flows.length-1] += pts[pts.length-1].invested;
+  const mkt = p => p.invested - (p.otherassets||0);   // market-invested assets
+  const flows = pts.map((p, i) => i === 0 ? -mkt(p) : -p.totalInvContribs);
+  flows[flows.length-1] += mkt(pts[pts.length-1]);
   const npv = r => flows.reduce((s,f,i) => s + f/Math.pow(1+r,i), 0);
   let lo = -0.05, hi = 0.05;
   for (let i = 0; i < 200; i++) { const mid = (lo+hi)/2; npv(mid) > 0 ? lo = mid : hi = mid; }
   const irr = Math.pow(1 + (lo+hi)/2, 12) - 1;
-  const contribTotal = pts.reduce((s,p) => s + p.totalInvContribs, 0) + pts[0].invested;
-  const end = pts[pts.length-1].invested;
+  const contribTotal = pts.slice(1).reduce((s,p) => s + p.totalInvContribs, 0) + mkt(pts[0]);
+  const end = mkt(pts[pts.length-1]);
   const best = rets.reduce((a,b) => b.r > a.r ? b : a, rets[0]), worst = rets.reduce((a,b) => b.r < a.r ? b : a, rets[0]);
   const all = twr(null), ltm = twr(12);
   set('perf-all', pct(all), all >= 0 ? 'var(--green)' : 'var(--red)');
@@ -2798,7 +2835,7 @@ function updatePerf() {
   set('perf-best', `${pct(best.r)} · ${MONTHS[best.m]} '${String(best.y).slice(2)}`);
   set('perf-worst', `${pct(worst.r)} · ${MONTHS[worst.m]} '${String(worst.y).slice(2)}`);
   set('perf-hit', `${rets.filter(r => r.r > 0).length} of ${rets.length} months positive`);
-  set('perf-note', `${rets.length} months of history · contributions removed from each month`);
+  set('perf-note', `${rets.length} months of history · your contributions and the ${pct(FIRE_CONFIG.matchPct||0,0)} match removed · cash balance plan excluded`);
 }
 
 // ── ENTRY SHORTCUTS ───────────────────────────────
@@ -3185,9 +3222,11 @@ function updateRecon() {
     const c = compute(cd), p = compute(pd);
     const cashActual = (c.liquid - c.liab) - (p.liquid - p.liab);
     const unexplained = Math.round(cashActual - c.netCash);   // whole dollars, so rounding dust reads as $0
-    const market = (c.invested - p.invested) - c.totalInvContribs;
+    const credits = (c.otherassets||0) - (p.otherassets||0);   // cash balance plan: employer pay + interest credits
+    const invIn = c.totalInvContribs + credits;
+    const market = (c.invested - p.invested) - invIn;
     const flag = Math.abs(unexplained) > Math.max(500, 0.1 * Math.abs(c.netTakeHome));
-    rows.push({ y, m, label: `${MONTHS[m]} '${String(y).slice(2)}`, dNw: c.nw - p.nw, saved: c.netCash, inv: c.totalInvContribs, market, unexplained, flag });
+    rows.push({ y, m, label: `${MONTHS[m]} '${String(y).slice(2)}`, dNw: c.nw - p.nw, saved: c.netCash, inv: invIn, market, unexplained, flag });
   });
   if (!rows.length) { t.innerHTML = '<tbody><tr><td style="padding:20px;color:var(--text3)">Needs two consecutive months of data</td></tr></tbody>';
     if (pill) pill.textContent = ''; return; }
@@ -3196,7 +3235,7 @@ function updateRecon() {
     pill.style.background = flagged ? 'var(--yellow-dim)' : 'var(--green-dim)'; pill.style.color = flagged ? 'var(--yellow)' : 'var(--green)'; }
   const cell = (v, colored) => Math.round(v) === 0 ? '<td class="dim">$0</td>' : `<td class="${colored ? cc(v) : ''}">${fmt(v, true)}</td>`;
   const sum = k => rows.reduce((a, r) => a + r[k], 0);
-  t.innerHTML = '<thead><tr><th>Month</th><th>Net Worth Δ</th><th>Cash Saved</th><th>Invested</th><th>Market &amp; Match</th><th>Unexplained</th></tr></thead><tbody>' +
+  t.innerHTML = '<thead><tr><th>Month</th><th>Net Worth Δ</th><th>Cash Saved</th><th>Invested</th><th>Market</th><th>Unexplained</th></tr></thead><tbody>' +
     rows.slice().reverse().map(r => `<tr style="cursor:pointer" onclick="jumpToMonth(${r.y},${r.m})" title="Open ${r.label}"><td>${r.flag ? '<span style="color:var(--yellow)">&#9873;</span> ' : ''}${r.label}</td>` +
       cell(r.dNw, true) + cell(r.saved) + cell(r.inv) + cell(r.market, true) +
       `<td style="${r.flag ? 'color:var(--yellow);font-weight:600' : 'color:var(--text3)'}">${r.unexplained === 0 ? '$0' : fmt(r.unexplained, true)}</td></tr>`).join('') +
@@ -3215,7 +3254,7 @@ function updateBalance(d) {
   ).join('') + '</tbody>';
   at.innerHTML = '<thead><tr><th>Asset</th><th>Balance</th></tr></thead>' + mkR([
     {s:'LIQUID'},{l:'Checking',v:d.checking||0},{l:'Savings',v:d.savings||0},{l:'Total Liquid',v:d.liquid,tot:true},
-    {s:'INVESTMENTS'},{l:'Brokerage',v:d.brokerage||0},{l:'401(k)',v:d.k401||0},{l:'IRA / Roth IRA',v:d.ira||0},{l:'HSA',v:d.hsa||0},{l:'Other Assets',v:d.otherassets||0},{l:'TOTAL ASSETS',v:d.assets,tot:true},
+    {s:'INVESTMENTS'},{l:'Brokerage',v:d.brokerage||0},{l:'401(k)',v:d.k401||0},{l:'IRA / Roth IRA',v:d.ira||0},{l:'HSA',v:d.hsa||0},{l:'Cash Balance Plan',v:d.otherassets||0},{l:'TOTAL ASSETS',v:d.assets,tot:true},
   ]);
   lt.innerHTML = '<thead><tr><th>Liability / Equity</th><th>Balance</th></tr></thead>' + mkR([
     {s:'LIABILITIES'},{l:'Credit Cards',v:d.cc||0},{l:'Student Loans',v:d.studentloan||0},{l:'Other Debt',v:d.otherdebt||0},{l:'TOTAL LIABILITIES',v:d.liab,tot:true},
@@ -3364,7 +3403,7 @@ function drawNWChart() {
 
   const LAYERS = ['checking','savings','ira','k401','brokerage','hsa','otherassets'];
   const COLORS = { checking:'#c2d0de', savings:'#a7bad0', ira:'#8ba4c1', k401:'#6f8fb2', brokerage:'#3d6a96', hsa:'#456a8f', otherassets:'#9a9894' };
-  const LABELS = { checking:'Checking', savings:'Savings', ira:'IRA / Roth', k401:'401(k)', brokerage:'Brokerage', hsa:'HSA', otherassets:'Other' };
+  const LABELS = { checking:'Checking', savings:'Savings', ira:'IRA / Roth', k401:'401(k)', brokerage:'Brokerage', hsa:'HSA', otherassets:'Cash bal. plan' };
 
   // Legend: one centred row when it fits, otherwise wrapped rows; the canvas grows so rows never overlap the axis labels
   const legendItems = [...LAYERS.map(k => ({c:COLORS[k], l:LABELS[k]})), {c:'#b0705a', l:'Debt'}, {c:'#b08d4f', l:'Net Worth', line:true}];
@@ -3499,6 +3538,7 @@ function forecast(n, sc) {
     const lim = LIMITS[y] || LIMITS[2026], monthsLeftInYr = 12 - m;
     const salary = baseSalary * (1 + (sc.salaryPct||0)/100), bonus = monthBonus(m), inc = salary + bonus;
     const k401 = Math.max(0, Math.min((lim.k401-k401ytd)/monthsLeftInYr, lim.k401-k401ytd)); k401ytd += k401;
+    const match = salary * (FIRE_CONFIG.matchPct || 0);
     const hsa = Math.max(0, Math.min((lim.hsa-hsaYtd)/monthsLeftInYr, lim.hsa-hsaYtd)); hsaYtd += hsa;
     const roth = m === 0 ? lim.roth : 0; rothYtd += roth;
     const taxes = (inc - k401 - hsa) * effTax;
@@ -3506,9 +3546,9 @@ function forecast(n, sc) {
     const post = Math.max(0, basePost + (sc.ctbDelta||0));
     const oneTime = i === (sc.oneTimeMonth||0) ? (sc.oneTime||0) : 0;
     const surplus = (inc - k401 - hsa - taxes) - spend - post - roth - oneTime;
-    invested = invested*(1+mRate) + k401 + hsa + roth + post;
+    invested = invested*(1+mRate) + k401 + hsa + roth + post + match;
     cash += surplus;
-    rows.push({ y, m, label: MONTHS[m] + "'" + String(y).slice(2), inc, spend, taxes, pre: k401+hsa, post: post+roth, surplus, cash, invested, nw: cash+invested });
+    rows.push({ y, m, label: MONTHS[m] + "'" + String(y).slice(2), inc, spend, taxes, pre: k401+hsa+match, post: post+roth, surplus, cash, invested, nw: cash+invested });
   }
   return { rows, effTax };
 }
@@ -3545,26 +3585,26 @@ function updatePlan() {
     base.rows.map(r => `<tr><td>${r.label}</td><td>${fmt(r.inc)}</td><td>${fmt(r.spend)}</td><td>${fmt(r.pre+r.post)}</td>` +
       `<td class="${cc(r.surplus)}">${fmt(r.surplus, true)}</td><td>${fmt(r.nw)}</td></tr>`).join('') + '</tbody>';
 
-  const fireYrs = (inv, ctb, rate) => { let pf = inv, k = 0;
-    while (k < 80) { if (pf >= FIRE_CONFIG.fire*Math.pow(1 + FIRE_CONFIG.inflationRate,k)) return k; pf = pf*(1+rate)+ctb; k++; } return null; };
-  const inv0 = d ? d.invested : 0;
-  const bYrs = fireYrs(inv0, annualCtb(base.rows), FIRE_CONFIG.returnRate);
+  // FIRE dates from the shared engine: household portfolio, this forecast's contributions (plus Dom's), today's dollars
+  // The plan date is the same one shown everywhere; the scenario shifts contributions by how much its forecast differs
+  const fbP = fireBase(d), inv0 = fbP.inv;
+  const bYrs = fireYears(inv0, fbP.ctb, FIRE_CONFIG.fire);
   const sRate = Math.max(0.001, (sc.returnPct === null ? FIRE_CONFIG.returnRate*100 : sc.returnPct)/100);
-  const sYrs = fireYrs(Math.max(0, inv0 - (sc.oneTime||0)), annualCtb(scen.rows), sRate);
-  const cy = _now.getFullYear();
+  const sYrs = fireYears(Math.max(0, inv0 - (sc.oneTime||0)), Math.max(0, fbP.ctb + annualCtb(scen.rows) - annualCtb(base.rows)), FIRE_CONFIG.fire, sRate);
+  const bW = fireWhen(bYrs), sW = fireWhen(sYrs);
   const rows = [
     ['12-month cash surplus', fmt(base.rows.reduce((s,r)=>s+r.surplus,0), true), fmt(scen.rows.reduce((s,r)=>s+r.surplus,0), true), scen.rows.reduce((s,r)=>s+r.surplus,0) - base.rows.reduce((s,r)=>s+r.surplus,0)],
     ['Invested over 12 months', fmt(annualCtb(base.rows)), fmt(annualCtb(scen.rows)), annualCtb(scen.rows) - annualCtb(base.rows)],
     ['Net worth in 12 months', fmt(bEnd.nw), fmt(sEnd.nw), sEnd.nw - bEnd.nw],
-    ['FIRE date', bYrs !== null ? String(cy+bYrs) : 'never', sYrs !== null ? String(cy+sYrs) : 'never', bYrs !== null && sYrs !== null ? (bYrs - sYrs) : null, 'yrs'],
-    ['Age at FIRE', bYrs !== null ? (getAge()+bYrs).toFixed(0) : '—', sYrs !== null ? (getAge()+sYrs).toFixed(0) : '—', bYrs !== null && sYrs !== null ? (bYrs - sYrs) : null, 'yrs']
+    ['FIRE date', bW ? bW.label : 'never', sW ? sW.label : 'never', bYrs !== null && sYrs !== null ? (bYrs - sYrs) : null, 'yrs'],
+    ['Age at FIRE', bW ? bW.age.toFixed(1) : '—', sW ? sW.age.toFixed(1) : '—', bYrs !== null && sYrs !== null ? (bYrs - sYrs) : null, 'yrs']
   ];
   document.getElementById('scn-table').innerHTML =
     '<thead><tr><th>Outcome</th><th>Plan</th><th>Scenario</th><th>Change</th></tr></thead><tbody>' +
     rows.map(([l, b, s2, delta, unit]) => {
       let txt = '—', cls = 'dim';
       if (delta !== null && delta !== undefined) {
-        if (unit === 'yrs') { txt = delta > 0 ? `${delta} yrs sooner` : delta < 0 ? `${Math.abs(delta)} yrs later` : 'no change'; cls = delta > 0 ? 'pos' : delta < 0 ? 'neg' : 'dim'; }
+        if (unit === 'yrs') { const a = Math.abs(delta) < 1/24 ? 0 : delta; txt = a > 0 ? `${yrsTxt(a)} sooner` : a < 0 ? `${yrsTxt(-a)} later` : 'no change'; cls = a > 0 ? 'pos' : a < 0 ? 'neg' : 'dim'; }
         else { txt = fmt(delta, true); cls = delta > 0 ? 'pos' : delta < 0 ? 'neg' : 'dim'; }
       }
       return `<tr><td>${l}</td><td class="dim">${b}</td><td style="font-weight:600">${s2}</td><td class="${cls}">${txt}</td></tr>`;
@@ -3613,11 +3653,13 @@ function drawForecastChart() {
     () => drawForecastChart());
 }
 
+// Same basis as the FIRE engine: household portfolio, today's dollars, and the plan return as the typical
+// (median) compound return, so the middle path matches the date shown everywhere else; volatility adds the spread.
 function monteCarlo() {
-  const d = compute(get(curYear, curMonth));
-  const inv = d ? d.invested : 0;
+  const fb = fireBase(compute(get(curYear, curMonth)));
+  const inv = fb.inv, ctbM = fb.ctb / 12;
   const years = Math.max(5, Math.ceil(FIRE_CONFIG.retirementAge - getAge()) + 10);
-  const paths = 600, mMean = Math.pow(1+FIRE_CONFIG.returnRate, 1/12) - 1, mVol = 0.15/Math.sqrt(12);
+  const paths = 600, mVol = 0.15/Math.sqrt(12), mDrift = Math.log(1 + realRate()) / 12;
   let seed = 4242;
   const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
     let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
@@ -3630,11 +3672,11 @@ function monteCarlo() {
   for (let p = 0; p < paths; p++) {
     let pf = inv, hit = null; byYear[0].push(pf);
     for (let yr = 1; yr <= years; yr++) {
-      for (let mo = 0; mo < 12; mo++) pf = pf*(1 + mMean + mVol*gauss()) + FIRE_CONFIG.annualContribution/12;
+      for (let mo = 0; mo < 12; mo++) pf = pf*Math.exp(mDrift + mVol*gauss()) + ctbM;
       byYear[yr].push(pf);
-      if (hit === null && pf >= FIRE_CONFIG.fire*Math.pow(1 + FIRE_CONFIG.inflationRate, yr)) hit = yr;
+      if (hit === null && pf >= FIRE_CONFIG.fire) hit = yr;
     }
-    if (byYear[Math.min(years, targetYr)][p] >= FIRE_CONFIG.fire*Math.pow(1 + FIRE_CONFIG.inflationRate, targetYr)) hits++;
+    if (byYear[Math.min(years, targetYr)][p] >= FIRE_CONFIG.fire) hits++;
     if (hit !== null) hitAges.push(getAge()+hit);
   }
   const q = (arr, p) => { const s2 = [...arr].sort((a,b) => a-b); return s2[Math.floor(p*(s2.length-1))]; };
@@ -3646,7 +3688,7 @@ function monteCarlo() {
 function drawMCChart() {
   const s = setupCanvas('mcChart', 210); if (!s) return;
   const { ctx, W } = s, H = 210;
-  const mc = monteCarlo(), bands = mc.bands, n = bands.length;
+  const mc = monteCarlo(), bands = mc.bands, n = bands.length, fb0 = fireBase(compute(get(curYear, curMonth)));
   const pL = 68, pR = 12, pT = 10, pB = 34, cW = W - pL - pR, cH = H - pT - pB;
   const maxV = Math.max(...bands.map(b => b.p90));
   const step = niceStep(maxV*1.05, 5);
@@ -3659,7 +3701,7 @@ function drawMCChart() {
   ctx.strokeStyle = '#3d6a96'; ctx.lineWidth = 2; ctx.beginPath();
   bands.forEach((b, i) => i === 0 ? ctx.moveTo(tx(i), ty(b.p50)) : ctx.lineTo(tx(i), ty(b.p50))); ctx.stroke();
   ctx.strokeStyle = '#6b6a66'; ctx.lineWidth = 1.5; ctx.setLineDash([6,4]); ctx.beginPath();
-  bands.forEach((b, i) => { const v = FIRE_CONFIG.fire*Math.pow(1 + FIRE_CONFIG.inflationRate, i); i === 0 ? ctx.moveTo(tx(i), ty(v)) : ctx.lineTo(tx(i), ty(v)); });
+  bands.forEach((b, i) => { const v = FIRE_CONFIG.fire; i === 0 ? ctx.moveTo(tx(i), ty(v)) : ctx.lineTo(tx(i), ty(v)); });
   ctx.stroke(); ctx.setLineDash([]);
   const goalIdx = Math.round(FIRE_CONFIG.retirementAge - getAge());
   if (goalIdx > 0 && goalIdx < n) {
@@ -3673,15 +3715,16 @@ function drawMCChart() {
   bands.forEach((b, i) => { if (i % xs !== 0 && i !== n-1) return; if (i === n-1 && i % xs !== 0 && tx(i) - tx(i - i % xs) < 24) return; ctx.fillText(String(Math.round(getAge()+i)), tx(i), pT+cH+14); });
   ctx.textAlign = 'left'; ctx.font = '10px Inter,sans-serif'; ctx.fillStyle = '#6b6a66'; ctx.fillText('age →', pL, pT+cH+26);
   document.getElementById('mc-prob').textContent = `${pct(mc.prob, 0)} chance of FIRE by target age`;
-  document.getElementById('mc-median').textContent = mc.medianAge !== null ? `median crossing age ${mc.medianAge.toFixed(0)}` : '';
+  const midIdx = bands.findIndex(b => b.p50 >= FIRE_CONFIG.fire);
+  document.getElementById('mc-median').textContent = midIdx >= 0 ? `median path crosses ~age ${Math.round(getAge() + midIdx)}` : 'median path doesn\'t cross in range';
   const last = bands[bands.length-1];
   document.getElementById('mc-note').textContent =
-    `600 paths · ${pct(FIRE_CONFIG.returnRate, 0)} mean, 15% volatility · ${fmt(FIRE_CONFIG.annualContribution)}/yr contributed · ` +
+    `600 paths · today's dollars · ${pct(realRate(), 1)} typical return after inflation, 15% volatility · ${fmt(fb0.ctb)}/yr contributed${fb0.household ? ' incl. Dom (est.)' : ''} · ` +
     `end-of-horizon range ${fmt(last.p10)} / ${fmt(last.p50)} / ${fmt(last.p90)}`;
   registerChart('mcChart', bands.map((b, i) => ({ x: tx(i), y: ty(b.p50), color:'#3d6a96',
     label: `Age ${Math.round(getAge()+i)} · ${_now.getFullYear()+i}`,
     rows: [['Median (p50)', fmt(b.p50), '#3d6a96'], ['Downside (p10)', fmt(b.p10), '#a8443b'],
-      ['Upside (p90)', fmt(b.p90), '#3f7a3f'], ['FIRE # then', fmt(FIRE_CONFIG.fire*Math.pow(1 + FIRE_CONFIG.inflationRate, i))]] })),
+      ['Upside (p90)', fmt(b.p90), '#3f7a3f'], ['FIRE # (today\'s $)', fmt(FIRE_CONFIG.fire)]] })),
     () => drawMCChart());
 }
 
@@ -3741,19 +3784,20 @@ function updateMortgage() {
   let bal = loan, interest = 0; const ms = [], marks = { 60:'5 yrs', 120:'10 yrs', 180:'15 yrs', [n]: MTG.term + ' yrs' };
   for (let i = 1; i <= n; i++) { const int = bal*r; interest += int; bal = Math.max(0, bal + int - pi);
     if (marks[i]) ms.push([marks[i], interest, bal, price*(MTG.down/100) + (loan-bal)]); }
-  const invAfter = Math.max(0, (d ? d.invested : 0) - price*(MTG.down/100));
-  const ctbAfter = Math.max(0, FIRE_CONFIG.annualContribution - delta*12);
-  const yrsBase = yearsToFireDet(d ? d.invested : 0, FIRE_CONFIG.annualContribution, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-  const yrsAfter = yearsToFireDet(invAfter, ctbAfter, FIRE_CONFIG.returnRate, FIRE_CONFIG.fire);
-  const cy = _now.getFullYear();
+  const fbM = fireBase(d);
+  const invAfter = Math.max(0, fbM.inv - price*(MTG.down/100));
+  const ctbAfter = Math.max(0, fbM.ctb - delta*12);
+  const yrsBase = fireYears(fbM.inv, fbM.ctb, FIRE_CONFIG.fire);
+  const yrsAfter = fireYears(invAfter, ctbAfter, FIRE_CONFIG.fire);
+  const cy = _now.getFullYear(), wA = fireWhen(yrsAfter), wB = fireWhen(yrsBase);
   const set = (id, txt, col) => { const el = document.getElementById(id); if (!el) return; el.textContent = txt; if (col) el.style.color = col; };
   set('mtg-total', fmt(total));
   set('mtg-breakdown', `P&I ${fmt(pi)} · tax ${fmt(taxMo)} · ins ${fmt(insMo)}`);
   set('mtg-delta', fmt(delta, true), delta > 0 ? 'var(--red)' : 'var(--green)');
   set('mtg-rent', `rent avg ${fmt(rentAvg)}/mo`);
-  set('mtg-fire', yrsAfter !== null ? String(cy+yrsAfter) : 'never', yrsAfter !== null && yrsBase !== null && yrsAfter > yrsBase ? 'var(--red)' : 'var(--green)');
-  set('mtg-fire-sub', yrsBase !== null && yrsAfter !== null
-    ? `${yrsAfter > yrsBase ? '+' + (yrsAfter-yrsBase) + ' yrs later' : yrsAfter < yrsBase ? (yrsBase-yrsAfter) + ' yrs sooner' : 'no change'} · from ${cy+yrsBase}` : '');
+  set('mtg-fire', wA ? String(wA.year) : 'never', yrsAfter !== null && yrsBase !== null && yrsAfter > yrsBase ? 'var(--red)' : 'var(--green)');
+  set('mtg-fire-sub', wA && wB
+    ? `${yrsAfter > yrsBase ? '+' + yrsTxt(yrsAfter-yrsBase) + ' later' : yrsAfter < yrsBase ? yrsTxt(yrsBase-yrsAfter) + ' sooner' : 'no change'} · from ${wB.year}` : '');
   set('mtg-pct', d && d.inc > 0 ? `${pct(total/d.inc)} of gross income` : '');
   document.getElementById('mtg-facts').innerHTML =
     [`Loan ${fmt(loan)}`, `Down ${fmt(price*(MTG.down/100))}`, `Lifetime interest ${fmt(interest)}`,
@@ -3825,6 +3869,8 @@ function populateFireInputs() {
   pBtn.style.color = FIRE_CONFIG.partnerInclude ? 'var(--green)' : 'var(--text2)';
   pBtn.style.borderColor = FIRE_CONFIG.partnerInclude ? 'var(--green)' : 'var(--border)';
   document.getElementById('fc-partner-nw').value = (FIRE_CONFIG.partnerNw || 0).toLocaleString();
+  document.getElementById('fc-partner-ctb').value = (FIRE_CONFIG.partnerContrib || 0).toLocaleString();
+  document.getElementById('fc-match').value = +((FIRE_CONFIG.matchPct || 0) * 100).toFixed(2);
   document.getElementById('fc-spend').value = FIRE_CONFIG.annualRetirementSpend.toLocaleString();
   document.getElementById('fc-lean').value = FIRE_CONFIG.leanFire.toLocaleString();
   document.getElementById('fc-fire').value = FIRE_CONFIG.fire.toLocaleString();
@@ -3845,6 +3891,8 @@ function applyFireSettings() {
   const noComma = id => parseFloat(document.getElementById(id).value.replace(/,/g, ''));
   if (FIRE_CONFIG.ctbMode === 'manual') FIRE_CONFIG.ctbManual = noComma('fc-ctb') || FIRE_CONFIG.ctbManual;
   FIRE_CONFIG.partnerNw = noComma('fc-partner-nw') || 0;
+  FIRE_CONFIG.partnerContrib = noComma('fc-partner-ctb') || 0;
+  FIRE_CONFIG.matchPct = Math.max(0, parseFloat(document.getElementById('fc-match').value) || 0) / 100;
   syncContribution();
   FIRE_CONFIG.annualRetirementSpend = noComma('fc-spend') || FIRE_CONFIG.annualRetirementSpend;
   FIRE_CONFIG.leanFire = noComma('fc-lean') || FIRE_CONFIG.leanFire;
@@ -3863,8 +3911,8 @@ function applyFireSettings() {
   const n = FIRE_CONFIG.coastAge - getAge();
   FIRE_CONFIG.coastFiAt65 = FIRE_CONFIG.fire / Math.pow(1 + FIRE_CONFIG.returnRate, n);
 
-  const d = compute(get(curYear, curMonth));
-  updateFire(d);
+  syncContribution();
+  refreshAll();
   saveSettings();
   showToast('Settings applied', 'ok');
 }
@@ -4168,12 +4216,6 @@ function getAge() {
   return (_now - FIRE_CONFIG.dob) / (365.25 * 24 * 60 * 60 * 1000);
 }
 
-function yearsToFireDet(inv, annualCtb, rate, target) {
-  if (inv >= target) return 0;
-  let pf = inv, n = 0;
-  while (pf < target && n < 100) { pf = pf * (1 + rate) + annualCtb; n++; }
-  return pf >= target ? n : null;
-}
 
 function computeLiveCMGR(months) {
   const pts = [];
@@ -4199,7 +4241,7 @@ function computeYTDInvContribs(year) {
   const endM = year < _now.getFullYear() ? 11 : _now.getMonth() - 1;
   for (let m = 0; m <= endM; m++) {
     const d = get(year, m); if (!d) continue;
-    total += (d.k401_contrib||0) + (d.hsa_contrib||0) + (d.brokerage_contrib||0) + (d.roth_contrib||0);
+    total += compute(d).totalInvContribs;
   }
   return total;
 }
@@ -4281,11 +4323,11 @@ function drawContribGrowthChart() {
 
   let cumContrib = 0, cumGain = 0;
   const series = pts.map((p, i) => {
-    const c = compute(p.d);
-    const contribThis = c.totalInvContribs;
+    const c = compute(p.d), prev = i > 0 ? compute(pts[i-1].d) : null;
+    // employer match and cash balance plan credits count as contributions, not growth
+    const contribThis = i === 0 ? c.totalInvContribs : c.totalInvContribs + (c.otherassets||0) - (prev.otherassets||0);
     cumContrib += contribThis;
     if (i > 0) {
-      const prev = compute(pts[i-1].d);
       const invDelta = c.invested - prev.invested;
       cumGain += Math.max(-cumGain, invDelta - contribThis); // clamp to avoid negative cumulative
     }
@@ -4367,7 +4409,7 @@ function drawAllocHistChart() {
   drawXAxisLabels(ctx, pts.map(p => p.label), pT, cH, i => bX(i) + bW / 2);
   // Legend
   ctx.font = '10px Inter,sans-serif'; ctx.textAlign = 'left';
-  const lItems = [['#c2d0de','Cash'],['#3d6a96','Brok'],['#6f8fb2','401k'],['#8ba4c1','IRA'],['#456a8f','HSA'],['#9a9894','Other']];
+  const lItems = [['#c2d0de','Cash'],['#3d6a96','Brok'],['#6f8fb2','401k'],['#8ba4c1','IRA'],['#456a8f','HSA'],['#9a9894','Cash bal.']];
   lItems.forEach(([c,l],i) => {
     const lx = pL + i * 48;
     ctx.fillStyle = c; ctx.fillRect(lx, H - 9, 8, 7);
@@ -4425,15 +4467,9 @@ function exportCSV() {
 // ── CONTRIBUTION IMPACT ───────────────────────────────────
 function updateContribCalc(d) {
   const t = document.getElementById('ctbImpactTable'); if (!t) return;
-  const inv = d ? (d.invested || 0) : 0;
-  const base = FIRE_CONFIG.annualContribution, rate = FIRE_CONFIG.returnRate;
-  const target = FIRE_CONFIG.fire, startAge = getAge();
-
-  function yearsToFire(annualCtb) {
-    let pf = inv, n = 0;
-    while (pf < target && n < 100) { pf = pf * (1 + rate) + annualCtb; n++; }
-    return pf >= target ? n : null;
-  }
+  const fbC = fireBase(d), inv = fbC.inv;
+  const base = fbC.ctb, target = FIRE_CONFIG.fire, startAge = getAge();
+  const yearsToFire = annualCtb => fireYears(inv, annualCtb, target);
 
   const baseYrs = yearsToFire(base);
   const reductions = [-2000, -1000, -500, -250];
@@ -4453,7 +4489,7 @@ function updateContribCalc(d) {
   const renderRow = (r, isBase) => {
     const label = isBase ? 'Base' : r.extra < 0 ? `−${fmt(Math.abs(r.extra))}` : `+${fmt(r.extra)}`;
     const ageClass = r.extra > 0 ? 'pos' : r.extra < 0 ? 'neg' : '';
-    const diffTxt = isBase ? '—' : r.diff === null ? '—' : r.diff > 0 ? `−${r.diff} yr${r.diff===1?'':'s'}` : r.diff < 0 ? `+${Math.abs(r.diff)} yr${Math.abs(r.diff)===1?'':'s'}` : '0';
+    const diffTxt = isBase ? '—' : r.diff === null ? '—' : r.diff > 1/24 ? `−${yrsTxt(r.diff)}` : r.diff < -1/24 ? `+${yrsTxt(-r.diff)}` : '0';
     const diffClass = isBase ? '' : r.diff !== null && r.diff > 0 ? 'pos' : r.diff !== null && r.diff < 0 ? 'neg' : '';
     return `<tr class="${isBase?'tot':''}"><td>${label}</td><td>${r.ann > 0 ? fmt(r.ann) : '—'}</td><td class="${ageClass}">${r.retAge}</td><td class="${diffClass}">${diffTxt}</td></tr>`;
   };

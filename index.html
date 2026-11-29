@@ -2580,7 +2580,7 @@ function updateRetirementAccess() {
     row('Cash', at.cash, 'Yes', true) +
     row('Roth IRA contributions', basisAt, 'Yes — tax- and penalty-free', true) +
     row('Roth IRA earnings', at.iraRoth - basisAt, 'No — locked until 59½', false) +
-    row('401(k)', k401All, rule55 ? 'Yes — Rule of 55' : 'No — roll to IRA, then ladder or 72(t)', rule55) +
+    row('401(k), all plans', k401All, rule55 ? 'Yes — Rule of 55, once consolidated' : 'No — roll to IRA, then ladder or 72(t)', rule55) +
     row('Traditional IRA &amp; cash balance plan', at.iraPre, 'Via Roth ladder (5-yr wait) or 72(t)', false) +
     row('HSA', at.hsa, 'Medical costs any time; anything at 65', false) +
     (fb.household ? row("Dom's savings (estimate)", fireValue(FIRE_CONFIG.partnerNw||0, FIRE_CONFIG.partnerContrib||0, yrsToFire), 'Not counted — depends on her account types', false) : '') + '</tbody>';
@@ -2593,7 +2593,7 @@ function updateRetirementAccess() {
       ? `Retiring at ${fireAge.toFixed(0)} is past 59½, so every account is open to you and no bridge is needed.`
       : covered
         ? `Covered. ${Bk(fmt(reach))} you can reach penalty-free covers ${bridgeYrs.toFixed(1)} years of withdrawals, with ${Bk(fmt(reach - need))} to spare.` +
-          (rule55 && k401All > 0 ? ` Most of it relies on the ${Bk('Rule of 55')}: it only covers the 401(k) at the employer you leave in or after the year you turn 55, so keep the money in that plan rather than rolling it to an IRA.` : '')
+          (rule55 && k401All > 0 ? ` Most of it relies on the ${Bk('Rule of 55')}, which only covers the 401(k) of the employer you leave in or after the year you turn 55. This assumes you roll earlier 401(k)s, Deloitte's included, into that last employer's plan (check it accepts roll-ins) and leave them there rather than moving them to an IRA.` : '')
       : ladderOk
         ? `You're ${Bk(fmt(gapB))} short of funding the whole bridge from reachable money, but a ${Bk('Roth conversion ladder')} closes it: convert pre-tax money each year from retirement, and each conversion can be withdrawn 5 years later. You only need ${Bk(fmt(need5))} reachable for the first ${firstYrs.toFixed(1)} years, and you'll have ${Bk(fmt(reach))}.`
         : `Short by ${Bk(fmt(gapB))}.` + (extra !== null ? ` About ${Bk(fmt(extra) + '/yr')} more into the taxable brokerage account between now and retirement would close it.` : '') +

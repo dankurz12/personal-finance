@@ -771,7 +771,7 @@ canvas { max-width: 100%; }
 
 <div class="kpi-row cols-4" style="margin-bottom:10px">
   <div class="kpi g"><div class="kpi-label">Net Worth</div><div class="kpi-val pos" id="snap-nw">—</div><div class="kpi-sub" id="snap-nw-sub"></div></div>
-  <div class="kpi b"><div class="kpi-label">Annual Spending</div><div class="kpi-val blue" id="snap-spend">—</div><div class="kpi-sub" id="snap-spend-sub">avg 2024–2025</div></div>
+  <div class="kpi b"><div class="kpi-label">Annual Spending</div><div class="kpi-val blue" id="snap-spend">—</div><div class="kpi-sub" id="snap-spend-sub">last 12 months</div></div>
   <div class="kpi y"><div class="kpi-label">Salary YTD</div><div class="kpi-val yellow" id="snap-sal">—</div><div class="kpi-sub" id="snap-sal-sub"></div></div>
   <div class="kpi t"><div class="kpi-label">Invested YTD</div><div class="kpi-val" style="color:var(--teal)" id="snap-inv">—</div><div class="kpi-sub">401k + match · Roth · Brokerage · HSA</div></div>
 </div>
@@ -1350,6 +1350,13 @@ let reconWindow = 12;             // reconciliation table: 12 | 24
 let dollarView = 'nominal';       // NW trend + income/spending: 'nominal' | 'real' (today's dollars)
 // Spending that continues regardless of lifestyle choices; the rest counts as discretionary
 const ESSENTIAL_CATS = ['Rent','Utilities','Transportation','Groceries','Gas','Household','Medical/Dental','Personal'];
+// Fixed costs move in steps (a new lease), so their "normal" is last month's level, not a 12-month average
+const FIXED_CATS = ['Rent'];
+// Baseline for a category from the months before the current one (oldest first)
+function catBaseline(prior, c) {
+  const src = FIXED_CATS.includes(c) ? prior.slice(-1) : prior;
+  return src.length ? src.reduce((s, p) => s + (p.spending[c]||0), 0) / src.length : 0;
+}
 const SETTINGS_YEAR = 9999;       // sentinel row in the sheet holding saved settings
 const LIMITS = { 2023:{k401:22500,hsa:3850,roth:6500}, 2024:{k401:23000,hsa:4150,roth:7000},
                  2025:{k401:23500,hsa:4300,roth:7000}, 2026:{k401:24500,hsa:4400,roth:7500} };
@@ -2092,18 +2099,10 @@ function updateFire(d) {
   document.getElementById('snap-nw').textContent = fmt(nw);
   document.getElementById('snap-nw-sub').textContent = fmt(myInv) + ' invested' + (fb.household ? ` · +${fmt(FIRE_CONFIG.partnerNw)} Dom (est.)` : '');
 
-  const spendYrs = [cy - 2, cy - 1];
-  let totalSpend = 0, spendMs = 0;
-  spendYrs.forEach(y => {
-    for (let m = 0; m <= 11; m++) {
-      const rd = get(y, m); if (!rd) continue;
-      totalSpend += CATS.reduce((s, c) => s + (rd.spending[c] || 0), 0);
-      spendMs++;
-    }
-  });
-  const avgSpend = spendMs > 0 ? totalSpend / spendMs * 12 : 0;
+  const t12s = seriesBack(12);
+  const avgSpend = t12s.length ? t12s.reduce((s, p) => s + p.spend, 0) / t12s.length * 12 : 0;
   document.getElementById('snap-spend').textContent = fmt(avgSpend);
-  document.getElementById('snap-spend-sub').textContent = `avg ${spendYrs[0]}–${spendYrs[1]}`;
+  document.getElementById('snap-spend-sub').textContent = `last ${t12s.length} months, annualised`;
 
   let annualSal = 0;
   for (let m = 0; m <= 11; m++) { const rd = get(cy, m); if (rd) annualSal += (rd.salary || 0); }
@@ -2616,8 +2615,7 @@ function insights() {
       body: `Trailing twelve-month average is ${pct(avg)}. ` + (drift > 0 ? 'Keep it here and you pull your FIRE date forward.' : 'One month of noise is fine — two in a row is a trend.') });
   }
 
-  const catRows = CATS.map(c => { const vals = prior.map(p => p.spending[c]||0);
-    return { c, v: cur.spending[c]||0, avg: vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0 }; });
+  const catRows = CATS.map(c => ({ c, v: cur.spending[c]||0, avg: catBaseline(prior, c) }));
   catRows.filter(r => r.avg > 40 && r.v > r.avg*1.75 && r.v - r.avg > 150)
     .sort((a,b) => (b.v-b.avg)-(a.v-a.avg)).slice(0,3)
     .forEach(r => out.push({ kind:'warn', tag:'SPEND SPIKE', title: `${r.c} ${fmt(r.v)} — ${(r.v/r.avg).toFixed(1)}× normal`,
@@ -2775,14 +2773,14 @@ function updateReview(d) {
     line('Gross income','inc') + line('Taxes','totalTaxes') + line('Pre-tax invested','preTaxContribs') +
     line('Spending','spend') + line('Net cash surplus','netCash') + line('Savings rate','trueSavRate',true) + line('Net worth','nw') + '</tbody>';
 
-  const catAvg = c => prior.length ? prior.reduce((s,p) => s + (p.spending[c]||0), 0) / prior.length : 0;
+  const catAvg = c => catBaseline(prior, c);
   const cats = CATS.map(c => ({ c, v: d.spending[c]||0, a: catAvg(c) })).filter(r => r.v > 0).sort((a,b) => b.v-a.v).slice(0, 8);
   const maxV = Math.max(...cats.map(r => Math.max(r.v, r.a)), 1);
   catEl.innerHTML = cats.map(r => `<div class="catbar">
       <div class="catbar-head"><span class="catbar-name">${r.c}</span><span class="catbar-vals">` +
       `<span class="catbar-amt">${fmt(r.v)}</span><span class="catbar-delta ${r.v > r.a ? 'neg' : 'pos'}">${r.a > 0 ? fmt(r.v-r.a, true) + ' vs avg' : 'no history'}</span></span></div>
       <div class="catbar-track"><div class="catbar-fill" style="width:${(r.v/maxV*100).toFixed(1)}%"></div><div class="catbar-tick" style="left:${(r.a/maxV*100).toFixed(1)}%"></div></div>
-    </div>`).join('') + '<div class="kpi-sub" style="font-family:var(--mono-font);font-size:11px">bar = this month · tick = 12-month average</div>';
+    </div>`).join('') + '<div class="kpi-sub" style="font-family:var(--mono-font);font-size:11px">bar = this month · tick = 12-month average (rent: last month)</div>';
 
   const rvv = document.getElementById('rv-verdict');
   if (rvv) {
@@ -3521,10 +3519,18 @@ function forecast(n, sc) {
   const baseSalary = last3.reduce((s,p) => s + p.salary, 0) / last3.length;
   const effTax = last3.reduce((s,p) => s + p.totalTaxes, 0) / Math.max(1, last3.reduce((s,p) => s + p.inc, 0));
   const basePost = last3.reduce((s,p) => s + (p.brokerage_contrib||0), 0) / last3.length;
-  const monthCatAvg = (cal, c) => { const vals = [];
-    for (let y = 2023; y <= curYear; y++) { const d = get(y, cal); if (d) vals.push(d.spending?.[c]||0); }
-    if (!vals.length) { const v2 = hist.map(p => p.spending[c]||0); return v2.length ? v2.reduce((a,b)=>a+b,0)/v2.length : 0; }
-    return vals.reduce((a,b)=>a+b,0)/vals.length; };
+  // Spending: rent at its current level; everything else keeps its seasonal shape (same calendar month in
+  // past years) scaled to the last 12 months, so a move or lifestyle change carries into the forecast
+  const avgArr = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+  const allMonths = Object.keys(allData).filter(k => +k.split('_')[0] < SETTINGS_YEAR).map(k => allData[k]);
+  const ltm = hist.slice(-12);
+  const catLevel = {}; CATS.forEach(c => { const hAll = avgArr(allMonths.map(d => d.spending?.[c]||0));
+    catLevel[c] = hAll > 0 ? avgArr(ltm.map(p => p.spending[c]||0)) / hAll : 1; });
+  const monthCatAvg = (cal, c) => {
+    if (FIXED_CATS.includes(c)) return cur.spending[c]||0;
+    const vals = []; for (let y = 2023; y <= curYear; y++) { const d = get(y, cal); if (d) vals.push(d.spending?.[c]||0); }
+    if (!vals.length) return avgArr(ltm.map(p => p.spending[c]||0));
+    return avgArr(vals) * catLevel[c]; };
   const monthBonus = cal => { const vals = [];
     for (let y = 2023; y < curYear; y++) { const d = get(y, cal); if (d) vals.push(d.bonus||0); }
     return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0; };
@@ -3579,7 +3585,7 @@ function updatePlan() {
       pv2.innerHTML = `On your current path, the next twelve months add ${Bk(fmt(grow, true))} to net worth — ending near <b style="color:var(--accent)">${fmt(bEnd.nw)}</b> — with ${Bk(fmt(surplus, true))} of cash surplus along the way.`; } }
   set('pl-nw-sub', `${fmt(bEnd.nw - (d ? d.nw : 0), true)} from today`);
   set('pl-spend', fmt(base.rows.reduce((s,r) => s + r.spend, 0)/base.rows.length));
-  set('pl-assum', `salary from last 3 months · spending from same month in prior years · effective tax ${pct(base.effTax)}`);
+  set('pl-assum', `salary from last 3 months · rent at this month's level · other spending seasonal, scaled to the last 12 months · effective tax ${pct(base.effTax)}`);
   document.getElementById('pl-table').innerHTML =
     '<thead><tr><th>Month</th><th>Income</th><th>Spend</th><th>Invested</th><th>Surplus</th><th>Net Worth</th></tr></thead><tbody>' +
     base.rows.map(r => `<tr><td>${r.label}</td><td>${fmt(r.inc)}</td><td>${fmt(r.spend)}</td><td>${fmt(r.pre+r.post)}</td>` +

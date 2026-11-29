@@ -763,7 +763,7 @@ canvas { max-width: 100%; }
       <div class="fg"><label class="fl">401(k) — Roth Share %</label><input class="fi" id="fc-k401roth" type="number" placeholder="0" step="5" min="0" max="100"></div>
       <div class="fg"><label class="fl">Roth Contribs Before 2023</label><input class="fi" id="fc-rothbasis" type="text" placeholder="0"></div>
     </div>
-    <div class="kpi-sub" style="margin-top:4px;line-height:1.5">Healthcare is your expected premiums plus out-of-pocket costs from retirement until Medicare at 65. The Roth shares and earlier Roth contributions feed the tax-bucket mix and the bridge-to-59½ analysis.</div>
+    <div class="kpi-sub" style="margin-top:4px;line-height:1.5">Healthcare is your expected premiums plus out-of-pocket costs from retirement until Medicare at 65. It is already part of Annual Ret. Spend; it is only added on top in the FIRE number check, because today's spending doesn't include it. The Roth shares and earlier Roth contributions feed the tax-bucket mix and the bridge-to-59½ analysis.</div>
   </div>
 </div>
 
@@ -2492,14 +2492,14 @@ function updateRetirementAccess() {
   const basisAt = Math.min(at.iraRoth, (rothBasisToDate() + ctbB.iraRoth * yrsToFire) / Math.pow(1 + infl, yrsToFire));
   const rule55 = fireAge >= 55, k401All = at.k401Pre + at.k401Roth;
   const reach = at.taxable + at.cash + basisAt + (rule55 ? k401All : 0);
-  const bridgeYrs = Math.max(0, 59.5 - fireAge), spendYr = FIRE_CONFIG.annualRetirementSpend + hc;
+  const bridgeYrs = Math.max(0, 59.5 - fireAge), spendYr = FIRE_CONFIG.annualRetirementSpend;   // retirement spend already includes healthcare
   const need = pvDraw(spendYr, bridgeYrs), firstYrs = Math.min(5, bridgeYrs), need5 = pvDraw(spendYr, firstYrs);
   const ladderSrc = at.iraPre + (rule55 ? 0 : at.k401Pre);
   const covered = reach >= need, ladderOk = !covered && reach >= need5 && reach + ladderSrc >= need;
   set('br-yrs', bridgeYrs > 0 ? `${bridgeYrs.toFixed(1)} yrs` : 'None');
   set('br-yrs-sub', `age ${fireAge.toFixed(0)} → 59½`);
   set('br-need', bridgeYrs > 0 ? fmt(need) : '—');
-  set('br-need-sub', `${fmt(spendYr)}/yr incl. ${fmt(hc)} healthcare`);
+  set('br-need-sub', `${fmt(spendYr)}/yr retirement spend, healthcare included`);
   set('br-have', fmt(reach));
   const cov = need > 0 ? reach / need : null;
   set('br-cov', cov === null ? '—' : cov >= 10 ? '10×+' : pct(cov, 0), covered ? 'var(--green)' : ladderOk ? 'var(--yellow)' : 'var(--red)');
@@ -2522,7 +2522,7 @@ function updateRetirementAccess() {
     brNote.innerHTML = bridgeYrs <= 0
       ? `Retiring at ${fireAge.toFixed(0)} is past 59½, so every account is open to you and no bridge is needed.`
       : covered
-        ? `Covered. ${Bk(fmt(reach))} you can reach penalty-free covers ${bridgeYrs.toFixed(1)} years of spending plus healthcare, with ${Bk(fmt(reach - need))} to spare.` +
+        ? `Covered. ${Bk(fmt(reach))} you can reach penalty-free covers ${bridgeYrs.toFixed(1)} years of retirement spending, with ${Bk(fmt(reach - need))} to spare.` +
           (rule55 && k401All > 0 ? ` Most of it relies on the ${Bk('Rule of 55')}: it only covers the 401(k) at the employer you leave in or after the year you turn 55, so keep the money in that plan rather than rolling it to an IRA.` : '')
       : ladderOk
         ? `You're ${Bk(fmt(gapB))} short of funding the whole bridge from reachable money, but a ${Bk('Roth conversion ladder')} closes it: convert pre-tax money each year from retirement, and each conversion can be withdrawn 5 years later. You only need ${Bk(fmt(need5))} reachable for the first ${firstYrs.toFixed(1)} years, and you'll have ${Bk(fmt(reach))}.`
@@ -3705,8 +3705,8 @@ function updateTaxPlanning(d) {
   const ytdInc = ytdSum('salary', curYear, curMonth) + ytdSum('bonus', curYear, curMonth) + ytdSum('otherincome', curYear, curMonth);
   const annualInc = ytdInc/(curMonth+1)*12;
   const pre = (ytdSum('k401_contrib', curYear, curMonth) + ytdSum('hsa_contrib', curYear, curMonth))/(curMonth+1)*12;
-  const taxable = Math.max(0, annualInc - pre - 15750);
-  const BRACKETS = [[0.10,0,12150],[0.12,12150,49400],[0.22,49400,105300],[0.24,105300,201050],[0.32,201050,255300],[0.35,255300,638400],[0.37,638400,Infinity]];
+  const taxable = Math.max(0, annualInc - pre - 16100);   // 2026 single standard deduction (IRS IR-2025-103)
+  const BRACKETS = [[0.10,0,12400],[0.12,12400,50400],[0.22,50400,105700],[0.24,105700,201775],[0.32,201775,256225],[0.35,256225,640600],[0.37,640600,Infinity]];
   document.getElementById('tax-brackets').innerHTML = BRACKETS.map(([r, lo, hi]) => {
     const inIt = taxable > lo && taxable <= hi;
     const filled = Math.max(0, Math.min(taxable, hi === Infinity ? taxable : hi) - lo);

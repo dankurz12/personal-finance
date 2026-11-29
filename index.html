@@ -569,7 +569,7 @@ canvas { max-width: 100%; }
   <div class="kpi g"><div class="kpi-label">Years to FIRE</div><div class="kpi-val pos" id="kpi-fireryr">—</div><div class="kpi-sub" id="kpi-fireryr-sub">at 7% return</div></div>
   <div class="kpi b"><div class="kpi-label">Projected Retire Age</div><div class="kpi-val blue" id="kpi-retage">—</div><div class="kpi-sub">based on FIRE target</div></div>
   <div class="kpi y"><div class="kpi-label">Effective Tax Rate</div><div class="kpi-val yellow" id="kpi-taxrate">—</div><div class="kpi-sub">taxes / gross income</div></div>
-  <div class="kpi t"><div class="kpi-label">Months of Expenses</div><div class="kpi-val" style="color:var(--teal)" id="kpi-moexp">—</div><div class="kpi-sub">liquid / monthly spend</div></div>
+  <div class="kpi t"><div class="kpi-label">Months of Expenses</div><div class="kpi-val" style="color:var(--teal)" id="kpi-moexp">—</div><div class="kpi-sub">cash less card balance ÷ 12-mo avg spend</div></div>
 </div>
 
 <div class="section-label">FIRE overview</div>
@@ -1353,6 +1353,12 @@ const ESSENTIAL_CATS = ['Rent','Utilities','Transportation','Groceries','Gas','H
 // Fixed costs move in steps (a new lease), so their "normal" is last month's level, not a 12-month average
 const FIXED_CATS = ['Rent'];
 // Baseline for a category from the months before the current one (oldest first)
+// Cash buffer: checking + savings less the card balance owed, in months of trailing-12-month average spending
+function cashBuffer(d) {
+  const t12 = seriesBack(12), avg = t12.length ? t12.reduce((s, p) => s + p.spend, 0) / t12.length : 0;
+  const cash = (d.liquid || 0) - (d.cc || 0);
+  return { cash, avg, months: avg > 0 ? cash / avg : null };
+}
 function catBaseline(prior, c) {
   const src = FIXED_CATS.includes(c) ? prior.slice(-1) : prior;
   return src.length ? src.reduce((s, p) => s + (p.spending[c]||0), 0) / src.length : 0;
@@ -1950,7 +1956,8 @@ function updateOverview(d) {
   document.getElementById('topCat').textContent = d.topCat;
   document.getElementById('topCatAmt').textContent = fmt(d.spending[d.topCat]);
   document.getElementById('liquid').textContent = fmt(d.liquid);
-  document.getElementById('liquid-sub').textContent = d.monthsOfExpenses !== null ? `${d.monthsOfExpenses.toFixed(1)} months of expenses` : 'Checking + Savings';
+  const buf = cashBuffer(d);
+  document.getElementById('liquid-sub').textContent = buf.months !== null ? `${buf.months.toFixed(1)} months of average spending, after card balance` : 'Checking + Savings';
 
   // Years to FIRE KPIs (joint target: household portfolio, today's dollars)
   const fb = fireBase(d);
@@ -1960,7 +1967,7 @@ function updateOverview(d) {
   document.getElementById('kpi-fireryr-sub').textContent = `at ${pct(realRate(), 1)} after inflation`;
   document.getElementById('kpi-retage').textContent = retAge !== null ? 'Age ' + retAge : '—';
   document.getElementById('kpi-taxrate').textContent = d.taxRate !== null ? pct(d.taxRate) : '—';
-  document.getElementById('kpi-moexp').textContent = d.monthsOfExpenses !== null ? d.monthsOfExpenses.toFixed(1) + ' mo' : '—';
+  document.getElementById('kpi-moexp').textContent = buf.months !== null ? buf.months.toFixed(1) + ' mo' : '—';
 
   const alloc = [
     {l:'Checking',v:d.checking||0,c:'g'},{l:'Savings',v:d.savings||0,c:'g'},
@@ -2635,12 +2642,13 @@ function insights() {
     else out.push({ kind:'warn', tag:'TAX SPACE', title: `${fmt(left)} of ${name} space unused in ${curYear}`, body: `The year closed out at ${fmt(ytd)} of ${fmt(cap)}.` });
   });
 
-  if (cur.monthsOfExpenses !== null) {
-    const excess = cur.liquid - cur.spend * 6;
-    if (cur.monthsOfExpenses < 3) out.push({ kind:'warn', tag:'CASH', title: `Only ${cur.monthsOfExpenses.toFixed(1)} months of expenses liquid`,
-      body: `${fmt(cur.liquid)} in cash against ${fmt(cur.spend)}/mo of spending.` });
-    else if (excess > cur.spend * 2) out.push({ kind:'info', tag:'CASH', title: `${fmt(excess)} of cash above a 6-month buffer`,
-      body: `${cur.monthsOfExpenses.toFixed(1)} months held. Moving the excess to brokerage adds roughly ${fmt(excess*FIRE_CONFIG.returnRate)}/yr of expected return.` });
+  const buf = cashBuffer(cur);
+  if (buf.months !== null) {
+    const excess = buf.cash - buf.avg * 6;
+    if (buf.months < 3) out.push({ kind:'warn', tag:'CASH', title: `Only ${buf.months.toFixed(1)} months of spending in cash`,
+      body: `${fmt(buf.cash)} after the card balance, against ${fmt(buf.avg)}/mo average spending.` });
+    else if (excess > buf.avg * 2) out.push({ kind:'info', tag:'CASH', title: `${fmt(excess)} of cash above a 6-month buffer`,
+      body: `${buf.months.toFixed(1)} months held at ${fmt(buf.avg)}/mo average spending. Moving the excess to brokerage adds roughly ${fmt(excess*FIRE_CONFIG.returnRate)}/yr of expected return.` });
   }
 
   if (prior.length) {

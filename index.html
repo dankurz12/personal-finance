@@ -1057,7 +1057,7 @@ canvas { max-width: 100%; }
     <div class="kpi-row cols-4">
       <div class="kpi b"><div class="kpi-label">12M Avg Income</div><div class="kpi-val blue" id="tr-avginc">—</div><div class="kpi-sub">monthly avg</div></div>
       <div class="kpi r"><div class="kpi-label">12M Avg Spend</div><div class="kpi-val neg" id="tr-avgspend">—</div><div class="kpi-sub">monthly avg</div></div>
-      <div class="kpi p"><div class="kpi-label">12M Avg Savings Rate</div><div class="kpi-val purple" id="tr-avgsav">—</div><div class="kpi-sub">last twelve months</div></div>
+      <div class="kpi p"><div class="kpi-label">12M Savings Rate</div><div class="kpi-val purple" id="tr-avgsav">—</div><div class="kpi-sub">total saved ÷ gross pay, incl. 401(k)/HSA</div></div>
       <div class="kpi g"><div class="kpi-label">Best NW Month</div><div class="kpi-val pos" id="tr-bestnw">—</div><div class="kpi-sub" id="tr-bestnw-sub"></div></div>
     </div>
     <div class="section-label">Investment performance</div>
@@ -1353,6 +1353,12 @@ const ESSENTIAL_CATS = ['Rent','Utilities','Transportation','Groceries','Gas','H
 // Fixed costs move in steps (a new lease), so their "normal" is last month's level, not a 12-month average
 const FIXED_CATS = ['Rent'];
 // Baseline for a category from the months before the current one (oldest first)
+// The one savings rate: (take-home left after spending + 401(k)/HSA deferrals) ÷ gross pay; employer match excluded.
+// Over several months it is total saved ÷ total income, so a bonus month doesn't get the same weight as any other.
+function savRateOf(pts) {
+  const inc = pts.reduce((s, p) => s + (p.inc||0), 0), saved = pts.reduce((s, p) => s + (p.netInc||0) + (p.preTaxContribs||0), 0);
+  return inc > 0 ? saved / inc : null;
+}
 // Cash buffer: checking + savings less the card balance owed, in months of trailing-12-month average spending
 function cashBuffer(d) {
   const t12 = seriesBack(12), avg = t12.length ? t12.reduce((s, p) => s + p.spend, 0) / t12.length : 0;
@@ -1951,7 +1957,7 @@ function updateOverview(d) {
   document.getElementById('kpi-net').className = 'kpi-val ' + cc(d.netInc);
   document.getElementById('savRate').textContent = d.trueSavRate !== null ? pct(d.trueSavRate) : '—';
   document.getElementById('savRate').className = 'kpi-val purple' + (d.trueSavRate >= 0.2 ? ' pos' : d.trueSavRate < 0 ? ' neg' : '');
-  document.getElementById('savRate-sub').textContent = d.savRate !== null ? `incl. 401k/HSA · ${pct(d.savRate)} net` : 'of gross income';
+  document.getElementById('savRate-sub').textContent = 'of gross pay, incl. 401(k)/HSA';
   drawSavRateSpark();
   document.getElementById('topCat').textContent = d.topCat;
   document.getElementById('topCatAmt').textContent = fmt(d.spending[d.topCat]);
@@ -2056,14 +2062,13 @@ function drawSavRateSpark() {
   const POINTS = 18;
   const series = [];
   for (let i = POINTS - 1; i >= 0; i--) {
-    const vals = [];
+    const win = [];
     for (let j = 0; j < 12; j++) {
       let m = curMonth - i - j, y = curYear;
       while (m < 0) { m += 12; y--; }
-      const d = get(y, m);
-      if (d) { const c = compute(d); if (c.trueSavRate !== null) vals.push(c.trueSavRate); }
+      const d = get(y, m); if (d) win.push(compute(d));
     }
-    series.push(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+    series.push(win.length ? savRateOf(win) : null);
   }
   const valid = series.filter(v => v !== null);
   if (valid.length < 2) { if (subEl) subEl.textContent = 'trailing 12-mo avg'; return; }
@@ -2614,9 +2619,8 @@ function insights() {
         : `Below your ${fmt(avg)}/mo trailing average by ${fmt(avg-last)}.` });
   }
 
-  const savs = prior.map(p => p.trueSavRate).filter(v => v !== null);
-  if (cur.trueSavRate !== null && savs.length >= 3) {
-    const avg = savs.reduce((a,b) => a+b, 0) / savs.length, drift = cur.trueSavRate - avg;
+  if (cur.trueSavRate !== null && prior.length >= 3 && savRateOf(prior) !== null) {
+    const avg = savRateOf(prior), drift = cur.trueSavRate - avg;
     if (Math.abs(drift) >= 0.05) out.push({ kind: drift > 0 ? 'good' : 'warn', tag: 'SAVINGS RATE',
       title: `${pct(cur.trueSavRate)} this month, ${drift > 0 ? 'up' : 'down'} ${(Math.abs(drift)*100).toFixed(1)}pts vs 12-mo avg`,
       body: `Trailing twelve-month average is ${pct(avg)}. ` + (drift > 0 ? 'Keep it here and you pull your FIRE date forward.' : 'One month of noise is fine — two in a row is a trend.') });
@@ -2772,7 +2776,7 @@ function updateReview(d) {
   ].map(([l, v, k, vc, sub]) => `<div class="kpi ${k}"><div class="kpi-label">${l}</div><div class="kpi-val ${vc}" style="font-size:22px">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
 
   const line = (l, k, isRate) => {
-    const v = d[k], p = prev ? prev[k] : null, a = avg(k);
+    const v = d[k], p = prev ? prev[k] : null, a = k === 'trueSavRate' ? (savRateOf(prior) ?? 0) : avg(k);
     const dp = p !== null && p !== 0 ? (v-p)/Math.abs(p) : null, da = a !== 0 ? (v-a)/Math.abs(a) : null;
     const cell = x => x === null ? '<td class="dim">—</td>' : `<td class="${x > 0 ? 'pos' : 'neg'}">${(x>0?'+':'')}${(x*100).toFixed(0)}%</td>`;
     return `<tr><td>${l}</td><td style="font-weight:600">${isRate?pct(v):fmt(v)}</td><td class="dim">${p===null?'—':isRate?pct(p):fmt(p)}</td>${cell(dp)}<td class="dim">${isRate?pct(a):fmt(a)}</td>${cell(da)}</tr>`;
@@ -4081,7 +4085,7 @@ function drawSavRateChart(points) {
   const s = setupCanvas('savRateChart', 170); if (!s || points.length < 2) return;
   const { ctx, W, H } = s;
   const pL = 58, pR = 12, pT = 8, pB = 44, cW = W - pL - pR, cH = H - pT - pB;
-  const vals = points.map(p => p.savRate);
+  const vals = points.map(p => p.trueSavRate);
   const valid = vals.filter(v => v !== null);
   if (!valid.length) return;
   const rawMin = Math.min(0, ...valid), rawMax = Math.max(...valid), range = rawMax - rawMin || 0.1;
@@ -4160,8 +4164,7 @@ function updateTrends() {
   const last12 = points.slice(-12);
   const avgInc = last12.length ? last12.reduce((s, p) => s + p.inc, 0) / last12.length : null;
   const avgSpend = last12.length ? last12.reduce((s, p) => s + p.spend, 0) / last12.length : null;
-  const vSav = last12.filter(p => p.savRate !== null);
-  const avgSav = vSav.length ? vSav.reduce((s, p) => s + p.savRate, 0) / vSav.length : null;
+  const avgSav = last12.length ? savRateOf(last12) : null;
   let bestGain = null, bestLabel = '';
   for (let i = 1; i < points.length; i++) {
     const g = points[i].nw - points[i - 1].nw;

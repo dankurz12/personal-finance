@@ -23,7 +23,7 @@ A single-file personal finance dashboard deployed on GitHub Pages. It tracks inc
 - The Anthropic key lives only in the Apps Script; pay stubs are parsed server-side via `parseStub`. Never send the key to the browser
 - Data stored as rows: `year (int) | month (int, 0-indexed) | data (JSON string)`
 - All data loaded into `allData` object on init, keyed as `year_month`
-- Settings (FIRE config, mortgage inputs) are saved as a sentinel row: year `9999` (`SETTINGS_YEAR`), month 0
+- Settings (FIRE config) are saved as a sentinel row: year `9999` (`SETTINGS_YEAR`), month 0
 
 ## Data Model
 Each month's data object looks like:
@@ -73,7 +73,7 @@ Rent, Utilities, Transportation, Groceries, Restaurants, Coffee / Snacks, Alcoho
 1. **Overview** — headline strip, household summary (optional), insights, KPI cards, net worth trend (nominal/today's $), allocation, milestones with pacing
 2. **Review** — month-end close: verdict, vs prior / 12-month average, category deltas, flags
 3. **FIRE** — settings, milestones, growth projection (return scenarios, goal path), FIRE number check vs actual spending, bridge to 59½, tax-bucket mix, CMGR, SWR matrix, Coast FI, contribution impact
-4. **Plan** — 12-month cash-flow forecast, scenario planner, Monte Carlo, mortgage, tax-advantaged space, brackets
+4. **Plan** — 12-month cash-flow forecast, scenario planner, Monte Carlo, tax-advantaged space, brackets
 5. **P&L** — Sankey, income waterfall, income statement, annual P&L
 6. **Balance Sheet** — assets, liabilities, monthly net-worth reconciliation
 7. **Spending** — breakdown, essentials vs discretionary, YTD comparison, heatmap, category trend
@@ -92,7 +92,7 @@ Rent, Utilities, Transportation, Groceries, Restaurants, Coffee / Snacks, Alcoho
 - `showToast(msg, type)` — shows ok/err toast notification
 
 ## FIRE Engine (Nov 2026)
-- Every FIRE date, milestone, coast figure, SWR cell, chart crossing, Plan scenario, mortgage impact and Monte Carlo result goes through one set of helpers near `effectiveContribution()`: `realRate()`, `fireBase(d)`, `fireValue(inv, ctb, t, r)`, `fireYears(inv, ctb, target, r)`, `fireWhen(yrs)`, `yrsTxt()`. Never compound the nominal return against a today's-dollar target by hand
+- Every FIRE date, milestone, coast figure, SWR cell, chart crossing, Plan scenario and Monte Carlo result goes through one set of helpers near `effectiveContribution()`: `realRate()`, `fireBase(d)`, `fireValue(inv, ctb, t, r)`, `fireYears(inv, ctb, target, r)`, `fireWhen(yrs)`, `yrsTxt()`. Never compound the nominal return against a today's-dollar target by hand
 - Basis: today's dollars. Balances grow at the return after inflation; contributions rise with inflation (flat in today's dollars); targets are today's-dollar figures. Charts drawn in future dollars inflate the engine's path back so crossings match
 - The FIRE targets are joint with Dom. `fireBase(d)` returns the household portfolio and contributions: Dan's invested assets and `effectiveContribution()`, plus `partnerNw` and `partnerContrib` when `partnerInclude` is on (both are estimates). Month-by-month analysis stays Dan-only
 - Monte Carlo uses the real return as the median compound return (lognormal monthly draws, 15% vol), so its median path crosses at the same date as everything else

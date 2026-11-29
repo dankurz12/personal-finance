@@ -661,39 +661,6 @@ canvas { max-width: 100%; }
       <div class="card-body" style="padding:8px 10px 4px"><canvas id="mcChart" height="210"></canvas></div>
       <div class="card-body note-mono" style="padding:0 10px 8px" id="mc-note"></div>
     </div>
-    <div class="section-label">Home purchase &amp; debt</div>
-    <div class="g12">
-      <div class="card">
-        <div class="card-head"><div class="card-title">Mortgage Inputs</div></div>
-        <div class="card-body">
-          <div class="scn-grid">
-            <div class="fg"><label class="fl">Home price</label><input class="fi" id="mtg-price" type="number" step="10000" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">Down payment %</label><input class="fi" id="mtg-down" type="number" step="1" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">Interest rate %</label><input class="fi" id="mtg-rate" type="number" step="0.125" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">Term (years)</label><input class="fi" id="mtg-term" type="number" step="5" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">Property tax %/yr</label><input class="fi" id="mtg-taxpct" type="number" step="0.1" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">Insurance $/yr</label><input class="fi" id="mtg-ins" type="number" step="100" onchange="updateMortgage()"></div>
-            <div class="fg"><label class="fl">HOA $/mo</label><input class="fi" id="mtg-hoa" type="number" step="25" onchange="updateMortgage()"></div>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Carrying Cost &amp; FIRE Impact</div>
-          <span class="note-mono" id="mtg-pct"></span>
-        </div>
-        <div class="perf-grid cols3">
-          <div class="perf-cell"><div class="kpi-label">All-in Monthly</div><div class="perf-val" style="font-size:22px" id="mtg-total">—</div><div class="kpi-sub" id="mtg-breakdown"></div></div>
-          <div class="perf-cell"><div class="kpi-label">vs. Renting Today</div><div class="perf-val" style="font-size:22px" id="mtg-delta">—</div><div class="kpi-sub" id="mtg-rent"></div></div>
-          <div class="perf-cell"><div class="kpi-label">FIRE Date Moves</div><div class="perf-val" style="font-size:22px" id="mtg-fire">—</div><div class="kpi-sub" id="mtg-fire-sub"></div></div>
-        </div>
-        <div class="card-body" style="border-top:1px solid var(--border)">
-          <div class="note-mono" id="mtg-facts" style="display:flex;flex-wrap:wrap;gap:16px;color:var(--text2)"></div>
-          <table class="tbl" id="mtg-table" style="margin-top:8px"></table>
-          <div class="kpi-sub" style="margin-top:6px;line-height:1.5">Assumes the down payment comes out of invested assets and the housing cost above rent reduces what you invest.</div>
-        </div>
-      </div>
-    </div>
     <div class="section-label">Tax planning</div>
     <div class="g2">
       <div class="card">
@@ -1386,7 +1353,6 @@ function catBaseline(prior, c) {
 const SETTINGS_YEAR = 9999;       // sentinel row in the sheet holding saved settings
 const LIMITS = { 2023:{k401:22500,hsa:3850,roth:6500}, 2024:{k401:23000,hsa:4150,roth:7000},
                  2025:{k401:23500,hsa:4300,roth:7000}, 2026:{k401:24500,hsa:4400,roth:7500} };
-let MTG = { price:550000, down:20, rate:6.5, term:30, taxPct:1.1, insurance:1800, hoa:0 };
 const CHART_HITS = {};
 
 // Usable drawing width: the parent's content box (clientWidth includes its padding)
@@ -1419,7 +1385,6 @@ function loadSettings() {
     FIRE_CONFIG.partnerInclude = true; FIRE_CONFIG.partnerNw = s.fire.partnerNw || 250000; FIRE_CONFIG.partnerContrib = 29000;
   }
   if (s.fire && s.fire.matchPct === undefined) FIRE_CONFIG.matchPct = 0.03;
-  if (s.mtg) Object.assign(MTG, s.mtg);
   syncContribution();
 }
 async function saveSettings() {
@@ -1431,7 +1396,7 @@ async function saveSettings() {
     partnerInclude: FIRE_CONFIG.partnerInclude, partnerNw: FIRE_CONFIG.partnerNw, partnerContrib: FIRE_CONFIG.partnerContrib, matchPct: FIRE_CONFIG.matchPct,
     inflationRate: FIRE_CONFIG.inflationRate, healthcarePre65: FIRE_CONFIG.healthcarePre65,
     iraRothPct: FIRE_CONFIG.iraRothPct, k401RothPct: FIRE_CONFIG.k401RothPct, rothBasisPrior: FIRE_CONFIG.rothBasisPrior
-  }, mtg: { ...MTG } };
+  } };
   try {
     const ok = await sheetsSave(SETTINGS_YEAR, 0, payload);
     if (ok) { allData[ck(SETTINGS_YEAR, 0)] = payload; showToast('Settings saved', 'ok'); }
@@ -1654,7 +1619,6 @@ async function init(preloaded) {   // preloaded: data already fetched while veri
   if (HAS_API_KEY) document.getElementById('anthropicKey').value = '••••••••';
   loadSettings();
   populateFireInputs();
-  updateMortgage();
   document.getElementById('loadingOverlay').style.display = 'none';
   loadForm();
   refreshAll();
@@ -3654,7 +3618,6 @@ function updatePlan() {
   drawForecastChart();
   drawMCChart();
   updateTaxPlanning(d);
-  updateMortgage();
 }
 
 function drawForecastChart() {
@@ -3815,46 +3778,6 @@ function updateTaxPlanning(d) {
     `each extra pre-tax dollar saves ${p1(marginal)} federal + ${p1(nys)} NY State + ${p1(nyc)} NYC = ${p1(combined)} (2026 single-filer estimate; NY's benefit recapture above $107,650 not modelled)`;
 }
 
-function updateMortgage() {
-  const num = (id, dflt) => { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? dflt : v; };
-  const first = !document.getElementById('mtg-price') || document.getElementById('mtg-price').value === '';
-  if (first) { const put = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-    put('mtg-price', MTG.price); put('mtg-down', MTG.down); put('mtg-rate', MTG.rate); put('mtg-term', MTG.term);
-    put('mtg-taxpct', MTG.taxPct); put('mtg-ins', MTG.insurance); put('mtg-hoa', MTG.hoa); }
-  MTG = { price:num('mtg-price', MTG.price), down:num('mtg-down', MTG.down), rate:num('mtg-rate', MTG.rate),
-    term:num('mtg-term', MTG.term), taxPct:num('mtg-taxpct', MTG.taxPct), insurance:num('mtg-ins', MTG.insurance), hoa:num('mtg-hoa', MTG.hoa) };
-  const d = compute(get(curYear, curMonth));
-  const price = MTG.price, loan = Math.max(0, price*(1-MTG.down/100)), r = MTG.rate/100/12, n = MTG.term*12;
-  const pi = r > 0 ? loan*r/(1-Math.pow(1+r,-n)) : loan/n;
-  const taxMo = price*(MTG.taxPct/100)/12, insMo = MTG.insurance/12, total = pi + taxMo + insMo + MTG.hoa;
-  const hist = seriesBack(12);
-  const rentAvg = hist.length ? hist.reduce((s,p) => s + (p.spending['Rent']||0), 0)/hist.length : 0;
-  const delta = total - rentAvg;
-  let bal = loan, interest = 0; const ms = [], marks = { 60:'5 yrs', 120:'10 yrs', 180:'15 yrs', [n]: MTG.term + ' yrs' };
-  for (let i = 1; i <= n; i++) { const int = bal*r; interest += int; bal = Math.max(0, bal + int - pi);
-    if (marks[i]) ms.push([marks[i], interest, bal, price*(MTG.down/100) + (loan-bal)]); }
-  const fbM = fireBase(d);
-  const invAfter = Math.max(0, fbM.inv - price*(MTG.down/100));
-  const ctbAfter = Math.max(0, fbM.ctb - delta*12);
-  const yrsBase = fireYears(fbM.inv, fbM.ctb, FIRE_CONFIG.fire);
-  const yrsAfter = fireYears(invAfter, ctbAfter, FIRE_CONFIG.fire);
-  const cy = _now.getFullYear(), wA = fireWhen(yrsAfter), wB = fireWhen(yrsBase);
-  const set = (id, txt, col) => { const el = document.getElementById(id); if (!el) return; el.textContent = txt; if (col) el.style.color = col; };
-  set('mtg-total', fmt(total));
-  set('mtg-breakdown', `P&I ${fmt(pi)} · tax ${fmt(taxMo)} · ins ${fmt(insMo)}`);
-  set('mtg-delta', fmt(delta, true), delta > 0 ? 'var(--red)' : 'var(--green)');
-  set('mtg-rent', `rent avg ${fmt(rentAvg)}/mo`);
-  set('mtg-fire', wA ? String(wA.year) : 'never', yrsAfter !== null && yrsBase !== null && yrsAfter > yrsBase ? 'var(--red)' : 'var(--green)');
-  set('mtg-fire-sub', wA && wB
-    ? `${yrsAfter > yrsBase ? '+' + yrsTxt(yrsAfter-yrsBase) + ' later' : yrsAfter < yrsBase ? yrsTxt(yrsBase-yrsAfter) + ' sooner' : 'no change'} · from ${wB.year}` : '');
-  set('mtg-pct', d && d.inc > 0 ? `${pct(total/d.inc)} of gross income` : '');
-  document.getElementById('mtg-facts').innerHTML =
-    [`Loan ${fmt(loan)}`, `Down ${fmt(price*(MTG.down/100))}`, `Lifetime interest ${fmt(interest)}`,
-     `Paid off ${cy+MTG.term}`, `Invests ${fmt(ctbAfter)}/yr after`].map(t => `<span>${t}</span>`).join('');
-  document.getElementById('mtg-table').innerHTML =
-    '<thead><tr><th>Milestone</th><th>Interest Paid</th><th>Balance</th><th>Home Equity</th></tr></thead><tbody>' +
-    ms.map(([l, int, b, eq]) => `<tr><td>${l}</td><td class="neg">${fmt(int)}</td><td>${fmt(b)}</td><td class="pos">${fmt(eq)}</td></tr>`).join('') + '</tbody>';
-}
 
 // ── NAV ──────────────────────────────────────────────────
 function showSection(id) {

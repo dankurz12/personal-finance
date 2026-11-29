@@ -576,6 +576,7 @@ canvas { max-width: 100%; }
 <div class="milestone-grid" id="fireProgressOverview"></div>
 
 <div class="section-label">Net worth milestones</div>
+<div class="card verdict" id="nwSplitCard" style="padding:16px 22px"><div class="kpi-label">Where the last 12 months of growth came from</div><div class="verdict-text" id="nwSplit" style="font-size:16px"></div></div>
 <div class="milestone-grid" id="milestonesOverview"></div>
 
   </section>
@@ -1353,6 +1354,19 @@ const ESSENTIAL_CATS = ['Rent','Utilities','Transportation','Groceries','Gas','H
 // Fixed costs move in steps (a new lease), so their "normal" is last month's level, not a 12-month average
 const FIXED_CATS = ['Rent'];
 // Baseline for a category from the months before the current one (oldest first)
+// Net-worth change over the last n months split the same way as the reconciliation table:
+// saved (cash kept + contributions + match + cash balance credits), market, and unexplained
+function nwSplit(n) {
+  let dNw = 0, saved = 0, market = 0, other = 0, months = 0;
+  monthsBack(n).forEach(({y, m}) => {
+    const py = m === 0 ? y - 1 : y, pm = m === 0 ? 11 : m - 1, cd = get(y, m), pd = get(py, pm); if (!cd || !pd) return;
+    const c = compute(cd), p = compute(pd);
+    const invIn = c.totalInvContribs + (c.otherassets||0) - (p.otherassets||0);
+    const cashActual = (c.liquid - c.liab) - (p.liquid - p.liab);
+    dNw += c.nw - p.nw; saved += c.netCash + invIn; market += (c.invested - p.invested) - invIn; other += cashActual - c.netCash; months++;
+  });
+  return { dNw, saved, market, other, months };
+}
 // The one savings rate: (take-home left after spending + 401(k)/HSA deferrals) ÷ gross pay; employer match excluded.
 // Over several months it is total saved ÷ total income, so a bonus month doesn't get the same weight as any other.
 function savRateOf(pts) {
@@ -2046,11 +2060,20 @@ function updateOverview(d) {
     ovCard('FatFIRE', 'fat', fmt(FIRE_CONFIG.fatFire) + ' portfolio', fb.inv, FIRE_CONFIG.fatFire, false, true),
   ].join('');
 
+  // Where the last year's growth came from (replaces per-card pace badges, which mostly tracked the market)
+  const sp = nwSplit(12), spEl = document.getElementById('nwSplit');
+  if (spEl) { const Bk = x => '<b style="color:var(--text)">' + x + '</b>';
+    spEl.innerHTML = sp.months < 2 ? 'Needs a few consecutive months of data.' :
+      `Net worth ${sp.dNw >= 0 ? 'grew' : 'fell'} ${Bk(fmt(Math.abs(sp.dNw)))} over ${sp.months} months: ${Bk(fmt(sp.saved))} you saved (incl. match), ` +
+      `<b style="color:${sp.market >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(sp.market, true)}</b> from markets` +
+      (Math.abs(sp.other) >= 500 ? `, ${fmt(sp.other, true)} unexplained (see Balance Sheet → reconciliation)` : '') + '. ' +
+      (sp.saved > 0 && sp.market > 0 ? `Saving was ${pct(sp.saved / (sp.saved + sp.market), 0)} of the explained growth.` : ''); }
+
   // Net Worth milestone cards (8 thresholds, using nw)
   const nwThresholds = [10000, 50000, 100000, 250000, 500000, 1000000, 1500000, 2000000];
   document.getElementById('milestonesOverview').innerHTML = nwThresholds.map(m => {
     const achieved = nw >= m;
-    return ovCard(fmt(m), achieved ? 'coast' : 'fire', 'Net Worth', nw, m, true);
+    return ovCard(fmt(m), achieved ? 'coast' : 'fire', 'Net Worth', nw, m, false);
   }).join('');
 }
 

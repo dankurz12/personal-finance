@@ -738,7 +738,7 @@ canvas { max-width: 100%; }
         <div class="kpi-sub" id="fc-ctb-note" style="margin-top:2px"></div>
       </div>
       <div class="fg"><label class="fl">Employer 401(k) Match %</label><input class="fi" id="fc-match" type="number" placeholder="3" step="0.5" min="0"></div>
-      <div class="fg"><label class="fl">Annual Ret. Spend</label><input class="fi" id="fc-spend" type="text" placeholder="200,000"></div>
+      <div class="fg"><label class="fl">Annual Withdrawal (pre-tax)</label><input class="fi" id="fc-spend" type="text" placeholder="200,000"></div>
       <div class="fg"><label class="fl">LeanFIRE Target</label><input class="fi" id="fc-lean" type="text" placeholder="4,000,000"></div>
       <div class="fg"><label class="fl">FIRE Target</label><input class="fi" id="fc-fire" type="text" placeholder="5,000,000"></div>
       <div class="fg"><label class="fl">FatFIRE Target</label><input class="fi" id="fc-fat" type="text" placeholder="6,000,000"></div>
@@ -765,7 +765,7 @@ canvas { max-width: 100%; }
       <div class="fg"><label class="fl">401(k) — Roth Share %</label><input class="fi" id="fc-k401roth" type="number" placeholder="0" step="5" min="0" max="100"></div>
       <div class="fg"><label class="fl">Roth Contribs Before 2023</label><input class="fi" id="fc-rothbasis" type="text" placeholder="0"></div>
     </div>
-    <div class="kpi-sub" style="margin-top:4px;line-height:1.5">Healthcare is your expected premiums plus out-of-pocket costs from retirement until Medicare at 65. It is already part of Annual Ret. Spend; it is only added on top in the FIRE number check, because today's spending doesn't include it. The Roth shares and earlier Roth contributions feed the tax-bucket mix and the bridge-to-59½ analysis.</div>
+    <div class="kpi-sub" style="margin-top:4px;line-height:1.5">Healthcare is your expected premiums plus out-of-pocket costs from retirement until Medicare at 65. It is already part of Annual Withdrawal; it is only added on top in the FIRE number check, because today's spending doesn't include it. The Roth shares and earlier Roth contributions feed the tax-bucket mix and the bridge-to-59½ analysis.</div>
   </div>
 </div>
 
@@ -878,7 +878,7 @@ canvas { max-width: 100%; }
     <div class="kpi-sub">last twelve months</div>
   </div>
   <div class="kpi y" style="border-radius:0">
-    <div class="kpi-label">Annual Retirement Spend</div>
+    <div class="kpi-label">Annual Withdrawal (pre-tax)</div>
     <div class="kpi-val yellow" id="fire-spend" style="font-size:28px">—</div>
     <div class="kpi-sub" id="fire-swr-sub">4% SWR target</div>
   </div>
@@ -2181,7 +2181,7 @@ function updateFire(d) {
     milestoneCard('LeanFIRE', 'lean', 'Lean retirement lifestyle', leanM,
       r => `Portfolio hits ${fmt(FIRE_CONFIG.leanFire)}. ${(wr*100).toFixed(0)}% SWR → ${fmt(FIRE_CONFIG.leanFire * wr)}/yr. Lean but fully funded retirement.`),
     milestoneCard('Full FIRE', 'fire', 'Never work again', fullM,
-      r => `Portfolio hits ${fmt(FIRE_CONFIG.fire)}. ${(wr*100).toFixed(0)}% SWR → ${fmt(FIRE_CONFIG.fire * wr)}/yr — covers full retirement spending.`),
+      r => `Portfolio hits ${fmt(FIRE_CONFIG.fire)}. ${(wr*100).toFixed(0)}% SWR → ${fmt(FIRE_CONFIG.fire * wr)}/yr of pre-tax withdrawals — the full plan.`),
   ].join('');
 
   // ── Full FIRE Details ─────────────────────────────────
@@ -2496,17 +2496,17 @@ function updateRetirementAccess() {
   const healthYrs = Math.max(0, 65 - goalAge), healthPV = pvDraw(hc, healthYrs);
   const fnTotal = implied + healthPV, gap = fnTotal - FIRE_CONFIG.fire;
   set('fn-target', fmt(FIRE_CONFIG.fire));
-  set('fn-target-sub', `supports ${fmt(FIRE_CONFIG.fire * wr)}/yr at a ${(wr*100).toFixed(1)}% withdrawal rate`);
+  set('fn-target-sub', `supports ${fmt(FIRE_CONFIG.fire * wr)}/yr of pre-tax withdrawals at ${(wr*100).toFixed(1)}%`);
   set('fn-actual-label', fnBasis === 'ess' ? 'Implied by Essentials' : 'Implied by Actual Spend');
   set('fn-actual', fmt(implied));
-  set('fn-actual-sub', `${fmt(basisSpend)}/yr over the last ${months} mo ÷ ${(wr*100).toFixed(1)}%`);
+  set('fn-actual-sub', `${fmt(basisSpend)}/yr after-tax spend, last ${months} mo ÷ ${(wr*100).toFixed(1)}% — before tax on withdrawals`);
   set('fn-health', '+' + fmt(healthPV));
   set('fn-health-sub', healthYrs > 0 ? `${fmt(hc)}/yr from age ${goalAge} to Medicare at 65` : 'retiring at 65+ — Medicare covers it');
   set('fn-total', fmt(fnTotal), fb.household ? '' : gap > 0 ? 'var(--red)' : 'var(--green)');
   set('fn-total-sub', `${fmt(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} your target (${(Math.abs(gap)/FIRE_CONFIG.fire*100).toFixed(0)}%)`);
   const fnNote = document.getElementById('fn-note');
   if (fnNote) fnNote.innerHTML =
-    `Your plan assumes ${Bk(fmt(FIRE_CONFIG.annualRetirementSpend) + '/yr')} in retirement. Over the last ${months} months you actually spent ${Bk(fmt(spendAll) + '/yr')}, ` +
+    `Your plan withdraws ${Bk(fmt(FIRE_CONFIG.annualRetirementSpend) + '/yr')} before tax in retirement. Your spending below is after tax, so read the implied figure as a floor: withdrawals from pre-tax accounts need extra to cover income tax. Over the last ${months} months you actually spent ${Bk(fmt(spendAll) + '/yr')}, ` +
     `${Bk(fmt(spendEss))} of it on essentials. ` +
     (fb.household ? `The target is joint but this tracker only holds your own spending, so the gap above includes Dom's share of household costs — it is not a cushion. Compare against your share of the target, or add her spending, before reading anything into it. `
     : gap > FIRE_CONFIG.fire*0.05 ? `At today's spending you'd need more than your target — either retirement spending has to fall, or the target should rise. `
@@ -2527,14 +2527,14 @@ function updateRetirementAccess() {
   const basisAt = Math.min(at.iraRoth, (rothBasisToDate() + ctbB.iraRoth * yrsToFire) / Math.pow(1 + infl, yrsToFire));
   const rule55 = fireAge >= 55, k401All = at.k401Pre + at.k401Roth;
   const reach = at.taxable + at.cash + basisAt + (rule55 ? k401All : 0);
-  const bridgeYrs = Math.max(0, 59.5 - fireAge), spendYr = FIRE_CONFIG.annualRetirementSpend;   // retirement spend already includes healthcare
+  const bridgeYrs = Math.max(0, 59.5 - fireAge), spendYr = FIRE_CONFIG.annualRetirementSpend;   // pre-tax withdrawal; already includes healthcare
   const need = pvDraw(spendYr, bridgeYrs), firstYrs = Math.min(5, bridgeYrs), need5 = pvDraw(spendYr, firstYrs);
   const ladderSrc = at.iraPre + (rule55 ? 0 : at.k401Pre);
   const covered = reach >= need, ladderOk = !covered && reach >= need5 && reach + ladderSrc >= need;
   set('br-yrs', bridgeYrs > 0 ? `${bridgeYrs.toFixed(1)} yrs` : 'None');
   set('br-yrs-sub', `age ${fireAge.toFixed(0)} → 59½`);
   set('br-need', bridgeYrs > 0 ? fmt(need) : '—');
-  set('br-need-sub', `${fmt(spendYr)}/yr ${fb.household ? 'joint ' : ''}retirement spend, healthcare included`);
+  set('br-need-sub', `${fmt(spendYr)}/yr ${fb.household ? 'joint ' : ''}pre-tax withdrawals, healthcare included`);
   set('br-have', fmt(reach));
   const cov = need > 0 ? reach / need : null;
   set('br-cov', cov === null ? '—' : cov >= 10 ? '10×+' : pct(cov, 0), covered ? 'var(--green)' : ladderOk ? 'var(--yellow)' : 'var(--red)');
@@ -2558,7 +2558,7 @@ function updateRetirementAccess() {
     brNote.innerHTML = bridgeYrs <= 0
       ? `Retiring at ${fireAge.toFixed(0)} is past 59½, so every account is open to you and no bridge is needed.`
       : covered
-        ? `Covered. ${Bk(fmt(reach))} you can reach penalty-free covers ${bridgeYrs.toFixed(1)} years of retirement spending, with ${Bk(fmt(reach - need))} to spare.` +
+        ? `Covered. ${Bk(fmt(reach))} you can reach penalty-free covers ${bridgeYrs.toFixed(1)} years of withdrawals, with ${Bk(fmt(reach - need))} to spare.` +
           (rule55 && k401All > 0 ? ` Most of it relies on the ${Bk('Rule of 55')}: it only covers the 401(k) at the employer you leave in or after the year you turn 55, so keep the money in that plan rather than rolling it to an IRA.` : '')
       : ladderOk
         ? `You're ${Bk(fmt(gapB))} short of funding the whole bridge from reachable money, but a ${Bk('Roth conversion ladder')} closes it: convert pre-tax money each year from retirement, and each conversion can be withdrawn 5 years later. You only need ${Bk(fmt(need5))} reachable for the first ${firstYrs.toFixed(1)} years, and you'll have ${Bk(fmt(reach))}.`
